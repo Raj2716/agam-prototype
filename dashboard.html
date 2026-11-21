@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>[Prototype] My Dashboard — AGAM Career Navigator</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container">
+      <a class="logo" href="dashboard.html"><span class="logo-mark">★</span><span>AGAM<small>Career Navigator</small></span></a>
+      <div class="nav-actions">
+        <span class="badge brand hide-sm" id="idBadge"></span>
+        <button class="btn btn-ghost btn-sm" id="logout">Log out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="container">
+      <div class="welcome">
+        <div>
+          <div class="muted small" style="font-weight:700" id="greet">Welcome</div>
+          <h1 id="title">Loading…</h1>
+        </div>
+        <div class="no-print" id="headActions"></div>
+      </div>
+
+      <div class="dash-grid">
+        <aside class="card card-pad" id="profile"></aside>
+        <section id="main"></section>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/questions.js"></script>
+  <script src="js/scoring.js"></script>
+  <script src="data/demo-data.js"></script>
+  <script src="js/mock-api.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/report.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>[Prototype] Assessment — AGAM Career Navigator</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="exam">
+  <div class="violation-banner hidden" id="vBanner"></div>
+  <header class="exam-top">
+    <div class="container">
+      <a class="logo hide-sm"><span class="logo-mark">★</span></a>
+      <div class="exam-progress">
+        <span class="exam-stat" id="answeredStat">0 / 100</span>
+        <div class="bar"><i id="progressBar" style="width:0"></i></div>
+      </div>
+      <span class="exam-stat timer hidden" id="timer">--:--</span>
+      <span class="exam-stat hide-sm" id="saveStat" style="color:var(--ink-3);font-weight:600">Saved</span>
+      <button class="btn btn-primary btn-sm" id="submitTop">Submit</button>
+    </div>
+  </header>
+
+  <main class="container exam-layout">
+    <section class="card q-card" id="qCard">
+      <div class="empty">Loading questions…</div>
+    </section>
+    <aside class="card palette-card" id="palette"></aside>
+  </main>
+
+  <script src="js/questions.js"></script>
+  <script src="js/scoring.js"></script>
+  <script src="data/demo-data.js"></script>
+  <script src="js/mock-api.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/exam.js"></script>
+</body>
+</html>

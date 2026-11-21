@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>[Prototype] Admin — AGAM Career Navigator</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container">
+      <a class="logo" href="admin.html"><span class="logo-mark">★</span><span>AGAM<small>Admin dashboard</small></span></a>
+      <div class="nav-actions hidden" id="adminNav">
+        <span class="badge ok hide-sm" id="liveBadge"><span class="dot"></span>Live</span>
+        <button class="btn btn-outline btn-sm" id="exportCsv">⬇ Export CSV</button>
+        <button class="btn btn-ghost btn-sm" id="logout">Log out</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="login-wrap hidden" id="loginView">
+    <form class="card card-pad" id="adminLogin" style="width:100%;max-width:400px">
+      <div class="modal-icon" style="background:var(--brand-soft);color:var(--brand)">🔒</div>
+      <h2>Admin login</h2>
+      <p class="muted small">Enter the admin password shown when the server started.</p>
+      <div class="form-error hidden"></div>
+      <div class="field"><label>Password</label><input class="input" type="password" name="password" autocomplete="current-password" autofocus></div>
+      <button class="btn btn-primary btn-block btn-lg">Log in</button>
+    </form>
+  </div>
+
+  <main class="admin-shell hidden" id="dashView">
+    <div class="container">
+      <div class="stats" id="stats"></div>
+      <div class="admin-panels">
+        <section class="card card-pad"><div class="section-title"><h3>Suggested streams</h3></div><div id="streamChart"></div></section>
+        <section class="card card-pad"><div class="section-title"><h3>Average by dimension</h3></div><div id="dimChart"></div></section>
+        <section class="card card-pad"><div class="section-title"><h3>Top schools</h3></div><div id="schoolChart"></div></section>
+      </div>
+
+      <section class="card">
+        <div class="toolbar">
+          <input class="input search" id="q" placeholder="Search name, ID, school, mobile…">
+          <select class="input" id="fSchool"><option value="">All schools</option></select>
+          <select class="input" id="fDistrict"><option value="">All districts</option></select>
+          <select class="input" id="fGrade"><option value="">All grades</option></select>
+          <select class="input" id="fStatus">
+            <option value="">All statuses</option><option value="submitted">Completed</option><option value="in_progress">In progress</option><option value="not_started">Not started</option><option value="flagged">Flagged (tab switches)</option>
+          </select>
+          <span class="muted small" id="count"></span>
+        </div>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr>
+              <th data-sort="id">ID</th><th data-sort="name">Student</th><th data-sort="school">School</th><th data-sort="district">District</th><th data-sort="grade">Grade</th>
+              <th data-sort="status">Status</th><th data-sort="total">Score</th><th data-sort="topStream">Top stream</th><th data-sort="violations">Tab warnings</th><th data-sort="submittedAt">Submitted</th>
+            </tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/questions.js"></script>
+  <script src="js/scoring.js"></script>
+  <script src="data/demo-data.js"></script>
+  <script src="js/mock-api.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/report.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
