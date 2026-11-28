@@ -1,7 +1,6 @@
 'use strict';
 (async function () {
   const EMO = ['😣', '🙁', '😐', '🙂', '😄'];
-  const LETTERS = 'ABCDE';
   let me, data, att;
   try {
     me = await api('/api/me');
@@ -10,18 +9,20 @@
     att = att.attempt;
     if (att.status === 'submitted') { location.replace('dashboard.html'); return; }
   } catch (e) {
-    if (e.status === 401) { location.href = 'index.html#login'; return; }
+    if (e.status === 401) { location.href = 'login.html'; return; }
     $('#qCard').innerHTML = `<div class="empty">${esc(e.message)}<br><br><button class="btn btn-primary" onclick="location.reload()">Try again</button></div>`;
     return;
   }
 
   const Q = data.questions;
-  const dimOf = Object.fromEntries(data.dimensions.map((d) => [d.key, d]));
-  const LS_KEY = 'agam_answers_' + me.profile.id;
+  const secOf = Object.fromEntries(data.sections.map((d, i) => [d.key, { ...d, n: i + 1 }]));
+  const LS_KEY = 'agam_answers_' + me.profile.id + '_' + data.key;
   let answers = { ...(att.answers || {}) };
   try { Object.assign(answers, JSON.parse(localStorage.getItem(LS_KEY) || '{}')); } catch {}
-  for (const k of Object.keys(answers)) answers[k] = Number(answers[k]);
-  const firstUnanswered = Q.findIndex((q) => answers[q.id] === undefined);
+  const isAnswered = (q) => { const v = answers[q.id]; return v !== undefined && v !== null && v !== '' && !(Array.isArray(v) && !v.length); };
+  const REQUIRED = Q.filter((q) => !q.optional);
+  const KEYS = 'ABCDEFGHIJKLMNO';
+  const firstUnanswered = Q.findIndex((q) => !q.optional && !isAnswered(q));
   let cur = firstUnanswered === -1 ? 0 : firstUnanswered;
   let violations = att.violations || 0;
   const maxV = att.maxViolations || 3;
@@ -30,27 +31,49 @@
   const clockSkew = att.serverNow ? att.serverNow - Date.now() : 0;
 
   // ---------- rendering ----------
+  const idxOf = (id) => Q.findIndex((q) => String(q.id) === String(id));
+  const label = (q) => (typeof q.id === 'number' ? `Question ${q.id} of 100` : `${q.dim === 'info' ? 'Student information' : 'Reflection'} · ${q.id}${q.optional ? ' · optional' : ''}`);
+
   function renderQuestion() {
-    const q = Q[cur], d = dimOf[q.dim];
-    const likert = q.options.length === 5;
+    const q = Q[cur], d = secOf[q.dim];
     const sel = answers[q.id];
-    $('#qCard').innerHTML = `
-      <div class="q-section"><span class="dot"></span>Section ${data.dimensions.indexOf(d) + 1} · ${esc(d.name)}</div>
-      <div class="q-num">Question ${q.id} of ${Q.length}</div>
-      <div class="q-text">${esc(q.text)}</div>
-      <div class="options ${likert ? 'likert' : ''}">
-        ${q.options.map((o, i) => `
+    const likert = q.type === 'single' && q.scale && q.options.length === 5;
+    const emoji = likert && q.scale !== 'importance';
+    let body;
+    if (q.type === 'text') {
+      body = `<textarea class="input" id="textAns" maxlength="300" placeholder="${esc(q.placeholder || 'Type your answer')}">${esc(sel || '')}</textarea>
+        <div class="small muted" style="margin-top:6px">${q.optional ? 'Optional — you may leave this blank.' : ''}</div>`;
+    } else if (q.type === 'multi') {
+      const chosen = Array.isArray(sel) ? sel : [];
+      body = `<div class="multi-hint">Select up to ${q.max} · <span id="multiCount">${chosen.length}</span> selected</div>
+        <div class="options">${q.options.map((o, i) => `
+          <button class="opt ${chosen.includes(i) ? 'sel' : ''} ${!chosen.includes(i) && chosen.length >= q.max ? 'dim' : ''}" data-i="${i}" type="button">
+            <span class="box">${chosen.includes(i) ? '✓' : ''}</span><span>${esc(o)}</span></button>`).join('')}</div>`;
+    } else {
+      body = `<div class="options ${likert ? 'likert' : ''}">${q.options.map((o, i) => `
           <button class="opt ${sel === i ? 'sel' : ''}" data-i="${i}" type="button">
-            ${likert && q.dim !== 'values' ? `<span class="emo">${EMO[i]}</span>` : `<span class="key">${likert ? i + 1 : LETTERS[i]}</span>`}
+            ${emoji ? `<span class="emo">${EMO[i]}</span>` : `<span class="key">${likert ? i + 1 : KEYS[i]}</span>`}
             <span>${esc(o)}</span>
-          </button>`).join('')}
-      </div>
+          </button>`).join('')}</div>`;
+    }
+    $('#qCard').innerHTML = `
+      <div class="q-section"><span class="dot"></span>Section ${d.n} of ${data.sections.length} · ${esc(d.name)}</div>
+      <div class="q-num">${label(q)}</div>
+      <div class="q-text">${esc(q.text)}</div>
+      ${body}
       <div class="q-nav">
         <button class="btn btn-outline" id="prev" ${cur === 0 ? 'disabled' : ''}>← Previous</button>
         ${cur === Q.length - 1 ? '<button class="btn btn-accent" id="finish">Review & submit</button>' : '<button class="btn btn-primary" id="next">Next →</button>'}
       </div>
-      <div class="kbd-hint hide-sm">Tip: press ${likert ? '1–5' : 'A–D'} to answer · ← → to move</div>`;
-    $$('.opt').forEach((b) => b.onclick = () => choose(Number(b.dataset.i)));
+      ${q.type === 'single' ? `<div class="kbd-hint hide-sm">Tip: press ${likert ? '1–5' : 'A–' + KEYS[q.options.length - 1]} to answer · ← → to move</div>` : ''}`;
+    if (q.type === 'text') {
+      const ta = $('#textAns');
+      ta.addEventListener('input', () => { setAnswer(q, ta.value.slice(0, 300)); });
+    } else if (q.type === 'multi') {
+      $$('.opt').forEach((b) => b.onclick = () => toggleMulti(Number(b.dataset.i)));
+    } else {
+      $$('.opt').forEach((b) => b.onclick = () => choose(Number(b.dataset.i)));
+    }
     $('#prev').onclick = () => go(cur - 1);
     const n = $('#next'); if (n) n.onclick = () => go(cur + 1);
     const f = $('#finish'); if (f) f.onclick = confirmSubmit;
@@ -58,27 +81,46 @@
   }
 
   function renderPalette() {
-    const done = Object.keys(answers).length;
-    $('#answeredStat').textContent = `${done} / ${Q.length}`;
-    $('#progressBar').style.width = (done / Q.length * 100) + '%';
-    $('#palette').innerHTML = data.dimensions.map((d) => {
+    const done = REQUIRED.filter(isAnswered).length;
+    $('#answeredStat').textContent = `${done} / ${REQUIRED.length}`;
+    $('#progressBar').style.width = (done / REQUIRED.length * 100) + '%';
+    $('#palette').innerHTML = data.sections.map((d) => {
       const qs = Q.filter((q) => q.dim === d.key);
-      const n = qs.filter((q) => answers[q.id] !== undefined).length;
+      const n = qs.filter(isAnswered).length;
       return `<div class="palette-sec"><span>${esc(d.short)}</span><span>${n}/${qs.length}</span></div>
-        <div class="palette">${qs.map((q) => `<button class="pq ${answers[q.id] !== undefined ? 'done' : ''} ${Q[cur].id === q.id ? 'cur' : ''}" data-q="${q.id}">${q.id}</button>`).join('')}</div>`;
+        <div class="palette">${qs.map((q) => `<button class="pq ${typeof q.id === 'number' ? '' : 'x'} ${isAnswered(q) ? 'done' : ''} ${Q[cur].id === q.id ? 'cur' : ''}" data-q="${q.id}">${q.id}</button>`).join('')}</div>`;
     }).join('') + `<div class="legend"><span><i style="background:#d9d4ff"></i>Answered</span><span><i style="background:var(--surface-2)"></i>Not yet</span></div>`;
-    $$('.pq').forEach((b) => b.onclick = () => go(Q.findIndex((q) => q.id === Number(b.dataset.q))));
+    $$('.pq').forEach((b) => b.onclick = () => go(idxOf(b.dataset.q)));
+  }
+
+  function setAnswer(q, v) {
+    if (v === '' || (Array.isArray(v) && !v.length)) delete answers[q.id]; else answers[q.id] = v;
+    dirty = true;
+    try { localStorage.setItem(LS_KEY, JSON.stringify(answers)); } catch {}
+    $('#saveStat').textContent = 'Saving…';
+    renderPalette();
+  }
+  function toggleMulti(i) {
+    const q = Q[cur];
+    const arr = Array.isArray(answers[q.id]) ? [...answers[q.id]] : [];
+    const at = arr.indexOf(i);
+    if (at >= 0) arr.splice(at, 1);
+    else if (arr.length >= q.max) { toast(`You can select up to ${q.max}.`); return; }
+    else arr.push(i);
+    setAnswer(q, arr);
+    $$('.opt').forEach((b) => {
+      const j = Number(b.dataset.i), on = arr.includes(j);
+      b.classList.toggle('sel', on); b.classList.toggle('dim', !on && arr.length >= q.max);
+      $('.box', b).textContent = on ? '✓' : '';
+    });
+    $('#multiCount').textContent = arr.length;
   }
 
   let advanceTimer;
   function choose(i) {
     const q = Q[cur];
-    answers[q.id] = i;
-    dirty = true;
-    try { localStorage.setItem(LS_KEY, JSON.stringify(answers)); } catch {}
-    $('#saveStat').textContent = 'Saving…';
+    setAnswer(q, i);
     $$('.opt').forEach((b) => b.classList.toggle('sel', Number(b.dataset.i) === i));
-    renderPalette();
     clearTimeout(advanceTimer);
     if (cur < Q.length - 1) advanceTimer = setTimeout(() => go(cur + 1), 260);
   }
@@ -94,28 +136,28 @@
     if (!dirty || submitting) return;
     dirty = false;
     try { await api('/api/exam/save', { answers }); $('#saveStat').textContent = 'Saved ✓'; }
-    catch (e) { dirty = true; $('#saveStat').textContent = 'Offline — will retry'; if (e.status === 401) location.href = 'index.html#login'; }
+    catch (e) { dirty = true; $('#saveStat').textContent = 'Offline — will retry'; if (e.status === 401) location.href = 'login.html'; }
   }
   setInterval(save, 4000);
 
   // ---------- submit ----------
   function confirmSubmit() {
-    const missing = Q.filter((q) => answers[q.id] === undefined);
+    const missing = REQUIRED.filter((q) => !isAnswered(q));
     if (missing.length) {
       const m = modal(`
         <div class="modal-icon" style="background:var(--warn-soft);color:var(--warn)">!</div>
         <h2>${missing.length} question${missing.length > 1 ? 's' : ''} not answered</h2>
         <p class="muted">Please answer every question before submitting.</p>
-        <div class="palette" style="margin-bottom:20px">${missing.map((q) => `<button class="pq" data-q="${q.id}" style="background:var(--warn-soft);color:var(--warn)">${q.id}</button>`).join('')}</div>
+        <div class="palette" style="margin-bottom:20px">${missing.map((q) => `<button class="pq ${typeof q.id === 'number' ? '' : 'x'}" data-q="${q.id}" style="background:var(--warn-soft);color:var(--warn)">${q.id}</button>`).join('')}</div>
         <button class="btn btn-primary btn-block" id="gotoFirst">Go to question ${missing[0].id}</button>`);
-      $$('[data-q]', m.el).forEach((b) => b.onclick = () => { m.close(); go(Q.findIndex((q) => q.id === Number(b.dataset.q))); });
-      $('#gotoFirst', m.el).onclick = () => { m.close(); go(Q.findIndex((q) => q.id === missing[0].id)); };
+      $$('[data-q]', m.el).forEach((b) => b.onclick = () => { m.close(); go(idxOf(b.dataset.q)); });
+      $('#gotoFirst', m.el).onclick = () => { m.close(); go(idxOf(missing[0].id)); };
       return;
     }
     const m = modal(`
       <div class="modal-icon" style="background:var(--brand-soft);color:var(--brand)">✓</div>
       <h2>Submit your assessment?</h2>
-      <p class="muted">You have answered all 100 questions. Once submitted, you can't change your answers.</p>
+      <p class="muted">You have answered all the questions. Once submitted, you can't change your answers.</p>
       <div class="grid-2" style="gap:10px"><button class="btn btn-outline" data-close>Review again</button><button class="btn btn-primary" id="doSubmit">Submit now</button></div>`);
     $('#doSubmit', m.el).onclick = (e) => { busy(e.currentTarget, true, 'Submitting…'); submit(false); };
   }
@@ -200,7 +242,10 @@
   document.addEventListener('fullscreenchange', () => { if (fsSupported && !document.fullscreenElement && started && !submitting) violation('fullscreen_exit'); });
 
   // block copy / context menu / common shortcuts
-  ['copy', 'cut', 'paste', 'contextmenu', 'dragstart', 'selectstart'].forEach((ev) => document.addEventListener(ev, (e) => e.preventDefault()));
+  ['copy', 'cut', 'paste', 'contextmenu', 'dragstart', 'selectstart'].forEach((ev) => document.addEventListener(ev, (e) => {
+    if (ev === 'selectstart' && e.target.closest && e.target.closest('textarea')) return; // allow editing written answers
+    e.preventDefault();
+  }));
   function beforeUnload(e) { if (!submitting) { save(); e.preventDefault(); e.returnValue = ''; } }
   window.addEventListener('beforeunload', beforeUnload);
   history.pushState(null, '', location.href);
@@ -210,10 +255,13 @@
     if ((e.ctrlKey || e.metaKey) && /^[cvxpsua]$/i.test(e.key)) { e.preventDefault(); return; }
     if (e.key === 'F12' || ((e.ctrlKey || e.metaKey) && e.shiftKey && /^[ijc]$/i.test(e.key))) { e.preventDefault(); return; }
     if (!started || lockEl || $('.modal-back')) return;
+    if (/^(TEXTAREA|INPUT)$/.test(e.target.tagName)) return; // typing a written answer
     const q = Q[cur];
+    if (q.type !== 'single') { if (e.key === 'ArrowRight') go(cur + 1); else if (e.key === 'ArrowLeft') go(cur - 1); return; }
+    const likert = q.scale && q.options.length === 5;
     const k = e.key.toUpperCase();
-    if (/^[1-5]$/.test(k) && Number(k) <= q.options.length) choose(Number(k) - 1);
-    else if (/^[A-E]$/.test(k) && LETTERS.indexOf(k) < q.options.length) choose(LETTERS.indexOf(k));
+    if (likert && /^[1-5]$/.test(k)) choose(Number(k) - 1);
+    else if (!likert && KEYS.includes(k) && KEYS.indexOf(k) < q.options.length && k.length === 1) choose(KEYS.indexOf(k));
     else if (e.key === 'ArrowRight') go(cur + 1);
     else if (e.key === 'ArrowLeft') go(cur - 1);
   });
@@ -235,7 +283,7 @@
   // ---------- start ----------
   renderQuestion();
   updateBanner();
-  const answered = Object.keys(answers).length;
+  const answered = Q.filter(isAnswered).length;
   showGate(answered ? 'Welcome back!' : `All the best, ${esc(me.profile.name.split(' ')[0])}!`,
     `${answered ? `Your ${answered} saved answers are restored. ` : ''}The assessment will open in full screen. <b>Do not switch tabs, windows or apps</b> — after ${maxV} warnings your test is submitted automatically.`, false);
 })();

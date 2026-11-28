@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>[Prototype] Register — AGAM Career Navigator</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body data-page="register">
+  <header id="site-header"></header>
+
+  <main class="auth-page">
+    <!-- Step 1: choose board -->
+    <section class="container hidden" id="boardStep">
+      <div class="section-head center">
+        <span class="kicker">Student registration</span>
+        <h1 style="font-size:clamp(1.8rem,4vw,2.6rem)">Which board are you studying in?</h1>
+        <p>Each board has its own questionnaire. Choose yours to continue.</p>
+      </div>
+      <div class="boards" style="max-width:980px;margin:0 auto">
+        <a class="board-card" href="register.html?board=state"><span class="ic">🏫</span><h3>State Board</h3><p>For students studying under the State Board syllabus.</p><span class="go">Continue →</span></a>
+        <a class="board-card" href="register.html?board=cbse"><span class="ic o">📘</span><h3>CBSE</h3><p>For students of schools affiliated to the Central Board of Secondary Education.</p><span class="go">Continue →</span></a>
+        <a class="board-card" href="register.html?board=intl"><span class="ic g">🌐</span><h3>International Curriculum</h3><p>For Cambridge IGCSE and IB MYP students.</p><span class="go">Continue →</span></a>
+      </div>
+      <div class="note" style="max-width:980px;margin:18px auto 0"><span>ℹ</span><span><b>Class 11 or 12?</b> Choose your board — you'll take the Grade 11 &amp; 12 assessment automatically.</span></div>
+      <p class="small muted" style="text-align:center;margin-top:22px">Already registered? <a href="login.html">Log in with your User ID</a></p>
+    </section>
+
+    <!-- Step 2: board-specific form -->
+    <section class="container hidden" id="formStep">
+      <div class="auth-shell">
+        <a href="register.html" class="small" style="font-weight:700">← Change board</a>
+        <div class="card card-pad" style="margin-top:12px">
+          <span class="board-pill" id="boardPill"></span>
+          <h1 style="font-size:1.6rem;margin-top:12px" id="formTitle">Create your profile</h1>
+          <p class="muted small" id="formSub">All fields are required.</p>
+          <form id="signupForm" novalidate autocomplete="off">
+            <div class="form-error hidden"></div>
+            <div class="field"><label>Student's full name <span class="req">*</span></label><input class="input" name="name" maxlength="80" placeholder="e.g. Priya Sundar" required></div>
+            <div class="grid-2">
+              <div class="field"><label>Date of birth <span class="req">*</span></label><input class="input" type="date" name="dob" required></div>
+              <div class="field"><label>Grade <span class="req">*</span></label>
+                <select class="input" name="grade" required>
+                  <option value="">Select</option>
+                  <option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option>
+                </select>
+              </div>
+            </div>
+            <div class="note hidden" id="seniorNote" style="margin:-4px 0 14px"><span>ℹ</span><span>Classes 11 and 12 take the <b>Grade 11 &amp; 12 assessment</b>.</span></div>
+            <div class="field"><label>School name <span class="req">*</span></label><input class="input" name="school" maxlength="150" placeholder="Your school's full name" required></div>
+            <div class="grid-2">
+              <div class="field"><label>District <span class="req">*</span></label><input class="input" name="district" list="districts" maxlength="60" placeholder="Start typing…" required></div>
+              <div class="field"><label>Mobile number <span class="req">*</span></label>
+                <div class="input-group"><span class="prefix">+91</span><input class="input" name="mobile" inputmode="numeric" maxlength="10" placeholder="10-digit number" required></div>
+              </div>
+            </div>
+            <div class="field"><label>Parent's / guardian's name <span class="req">*</span></label><input class="input" name="parentName" maxlength="80" placeholder="e.g. Sundar Raman" required></div>
+            <div class="grid-2">
+              <div class="field"><label>Create password <span class="req">*</span></label>
+                <div class="pw-wrap"><input class="input" type="password" name="password" minlength="6" maxlength="64" autocomplete="new-password" required><button type="button" class="pw-toggle">Show</button></div>
+                <span class="hint">At least 6 characters</span>
+              </div>
+              <div class="field"><label>Confirm password <span class="req">*</span></label><input class="input" type="password" name="password2" maxlength="64" autocomplete="new-password" required></div>
+            </div>
+            <button class="btn btn-primary btn-block btn-lg" type="submit">Register &amp; get my User ID →</button>
+            <p class="small muted" style="text-align:center;margin:14px 0 0">Already registered? <a href="login.html">Log in</a></p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <datalist id="districts">
+    <option>Ariyalur</option><option>Chengalpattu</option><option>Chennai</option><option>Coimbatore</option><option>Cuddalore</option><option>Dharmapuri</option>
+    <option>Dindigul</option><option>Erode</option><option>Kallakurichi</option><option>Kancheepuram</option><option>Kanniyakumari</option><option>Karur</option>
+    <option>Krishnagiri</option><option>Madurai</option><option>Mayiladuthurai</option><option>Nagapattinam</option><option>Namakkal</option><option>Nilgiris</option>
+    <option>Perambalur</option><option>Pudukkottai</option><option>Ramanathapuram</option><option>Ranipet</option><option>Salem</option><option>Sivaganga</option>
+    <option>Tenkasi</option><option>Thanjavur</option><option>Theni</option><option>Thoothukudi</option><option>Tiruchirappalli</option><option>Tirunelveli</option>
+    <option>Tirupathur</option><option>Tiruppur</option><option>Tiruvallur</option><option>Tiruvannamalai</option><option>Tiruvarur</option><option>Vellore</option>
+    <option>Viluppuram</option><option>Virudhunagar</option>
+  </datalist>
+
+  <footer id="site-footer"></footer>
+  <script src="js/questions.js"></script>
+  <script src="js/scoring.js"></script>
+  <script src="data/demo-data.js"></script>
+  <script src="js/mock-api.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/register.js"></script>
+</body>
+</html>

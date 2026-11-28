@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
   <header class="topbar">
@@ -35,31 +36,49 @@
 
   <main class="admin-shell hidden" id="dashView">
     <div class="container">
-      <div class="stats" id="stats"></div>
-      <div class="admin-panels">
-        <section class="card card-pad"><div class="section-title"><h3>Suggested streams</h3></div><div id="streamChart"></div></section>
-        <section class="card card-pad"><div class="section-title"><h3>Average by dimension</h3></div><div id="dimChart"></div></section>
-        <section class="card card-pad"><div class="section-title"><h3>Top schools</h3></div><div id="schoolChart"></div></section>
+      <div class="admin-tabs">
+        <button class="active" data-tab="students">Students</button>
+        <button data-tab="enquiries">Enquiries <span id="enqCount"></span></button>
       </div>
 
-      <section class="card">
-        <div class="toolbar">
-          <input class="input search" id="q" placeholder="Search name, ID, school, mobile…">
-          <select class="input" id="fSchool"><option value="">All schools</option></select>
-          <select class="input" id="fDistrict"><option value="">All districts</option></select>
-          <select class="input" id="fGrade"><option value="">All grades</option></select>
-          <select class="input" id="fStatus">
-            <option value="">All statuses</option><option value="submitted">Completed</option><option value="in_progress">In progress</option><option value="not_started">Not started</option><option value="flagged">Flagged (tab switches)</option>
-          </select>
-          <span class="muted small" id="count"></span>
+      <div id="tabStudents">
+        <div class="stats" id="stats"></div>
+        <div class="admin-panels">
+          <section class="card card-pad"><div class="section-title"><h3>Suggested streams</h3></div><div id="streamChart"></div></section>
+          <section class="card card-pad"><div class="section-title"><h3>Students by board</h3></div><div id="boardChart"></div></section>
+          <section class="card card-pad"><div class="section-title"><h3>Top schools</h3></div><div id="schoolChart"></div></section>
         </div>
+
+        <section class="card">
+          <div class="toolbar">
+            <input class="input search" id="q" placeholder="Search name, ID, school, mobile…">
+            <select class="input" id="fBoard"><option value="">All boards</option></select>
+            <select class="input" id="fSchool"><option value="">All schools</option></select>
+            <select class="input" id="fDistrict"><option value="">All districts</option></select>
+            <select class="input" id="fGrade"><option value="">All grades</option></select>
+            <select class="input" id="fStatus">
+              <option value="">All statuses</option><option value="submitted">Completed</option><option value="in_progress">In progress</option><option value="not_started">Not started</option>
+              <option value="flagged">Flagged (tab switches)</option><option value="pay_pending">Payment to verify</option><option value="pay_unpaid">Payment not made</option>
+            </select>
+            <span class="muted small" id="count"></span>
+          </div>
+          <div class="table-wrap">
+            <table class="data">
+              <thead><tr>
+                <th data-sort="id">ID</th><th data-sort="name">Student</th><th data-sort="boardName">Board</th><th data-sort="school">School</th><th data-sort="district">District</th><th data-sort="grade">Grade</th>
+                <th data-sort="status">Status</th><th data-sort="payment">Payment</th><th data-sort="total">Score</th><th data-sort="topStream">Top stream</th><th data-sort="violations">Tab warnings</th><th data-sort="submittedAt">Submitted</th>
+              </tr></thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <section class="card hidden" id="tabEnquiries">
         <div class="table-wrap">
-          <table class="data">
-            <thead><tr>
-              <th data-sort="id">ID</th><th data-sort="name">Student</th><th data-sort="school">School</th><th data-sort="district">District</th><th data-sort="grade">Grade</th>
-              <th data-sort="status">Status</th><th data-sort="total">Score</th><th data-sort="topStream">Top stream</th><th data-sort="violations">Tab warnings</th><th data-sort="submittedAt">Submitted</th>
-            </tr></thead>
-            <tbody id="rows"></tbody>
+          <table class="data resp-table">
+            <thead><tr><th>Received</th><th>Name</th><th>Mobile</th><th>Email</th><th>I am a</th><th>About</th><th>Message</th></tr></thead>
+            <tbody id="enqRows"></tbody>
           </table>
         </div>
       </section>

@@ -2,14 +2,15 @@
 /*
  * In-browser backend for the static prototype (GitHub Pages).
  * Mirrors server.js routes; data lives in this browser's localStorage,
- * seeded from data/demo-data.js (dummy students).
+ * seeded from data/demo-data.js (dummy students). Payment is simulated.
  */
 (function () {
-  const { QUESTIONS, publicQuestions } = window.AGAMQuestions;
+  const { QUESTIONNAIRES, BOARDS, questionnaireKeyFor, publicQuestionnaire } = window.AGAMQuestions;
   const { score } = window.AGAMScoring;
-  const DB_KEY = 'agam_demo_db_v1', SID_KEY = 'agam_demo_sid', ADMIN_KEY = 'agam_demo_admin';
+  const DB_KEY = 'agam_demo_db_v2', SID_KEY = 'agam_demo_sid', ADMIN_KEY = 'agam_demo_admin';
   const ADMIN_PASSWORD = 'demo123';
   const MAX_VIOLATIONS = 3;
+  const PAYMENT = { fee: 499, upiId: 'agam.demo@upi', upiName: 'AGAM Career Navigator (demo)' };
 
   const store = {
     get() {
@@ -21,6 +22,10 @@
   };
   const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { return null; } };
   const ss = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch { return null; } };
+  async function hash(pw) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('agam:' + pw));
+    return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
 
   const now = () => new Date().toISOString().replace('T', ' ').slice(0, 19);
   const fail = (status, msg) => { const e = new Error(msg); e.status = status; throw e; };
@@ -28,55 +33,67 @@
   const titleCase = (s) => s.replace(/\b([a-z])/g, (m) => m.toUpperCase());
   const normMobile = (m) => clean(m, 15).replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '');
 
-  function sanitizeAnswers(input) {
+  function sanitizeAnswers(qnKey, input) {
     const out = {};
     if (!input || typeof input !== 'object') return out;
-    for (const q of QUESTIONS) { const v = input[q.id]; if (Number.isInteger(v) && v >= 0 && v < q.options.length) out[q.id] = v; }
+    for (const q of QUESTIONNAIRES[qnKey].questions) {
+      const v = input[q.id];
+      if (q.type === 'text') { const t = clean(v, 300); if (t) out[q.id] = t; }
+      else if (q.type === 'multi') { if (Array.isArray(v)) { const a = [...new Set(v.filter((x) => Number.isInteger(x) && x >= 0 && x < q.options.length))].slice(0, q.max); if (a.length) out[q.id] = a; } }
+      else if (Number.isInteger(v) && v >= 0 && v < q.options.length) out[q.id] = v;
+    }
     return out;
   }
-  const profile = (s) => ({ id: s.id, name: s.name, dob: s.dob, grade: s.grade, school: s.school, district: s.district, mobile: s.mobile, parentName: s.parentName, createdAt: s.createdAt });
-  const attemptView = (a) => !a ? { status: 'not_started' } : {
-    status: a.status, violations: a.violations, maxViolations: MAX_VIOLATIONS, startedAt: a.startedAt, submittedAt: a.submittedAt,
-    autoSubmitted: !!a.autoSubmitted, deadline: null, serverNow: Date.now(),
-    answers: a.status === 'in_progress' ? { ...a.answers } : undefined, result: a.result || undefined,
+  const missingRequired = (k, a) => QUESTIONNAIRES[k].questions.filter((x) => !x.optional && a[x.id] === undefined).length;
+  const profile = (s) => {
+    const k = questionnaireKeyFor(s.board, s.grade);
+    return { id: s.id, name: s.name, dob: s.dob, grade: s.grade, school: s.school, district: s.district, mobile: s.mobile, parentName: s.parentName, createdAt: s.createdAt,
+      board: s.board, boardName: (BOARDS[s.board] || BOARDS.state).name, questionnaire: k, questionnaireTitle: QUESTIONNAIRES[k].title };
   };
-  function me(db) {
-    const s = db.students.find((x) => x.id === ls(SID_KEY));
-    if (!s) fail(401, 'Please log in again.');
-    return s;
+  const paymentOf = (a) => ({ required: true, fee: PAYMENT.fee, status: a ? a.paymentStatus : 'unpaid', method: a?.paymentMethod || null, ref: a?.paymentRef || null, paidAt: a?.paidAt || null });
+  function attemptView(a, admin) {
+    if (!a) return { status: 'not_started', payment: paymentOf(null) };
+    const payment = paymentOf(a);
+    const unlocked = admin || payment.status === 'paid';
+    return {
+      status: a.status, questionnaire: a.questionnaire, violations: a.violations, maxViolations: MAX_VIOLATIONS, startedAt: a.startedAt, submittedAt: a.submittedAt,
+      autoSubmitted: !!a.autoSubmitted, deadline: null, serverNow: Date.now(),
+      answers: a.status === 'in_progress' ? { ...a.answers } : undefined, result: a.result && unlocked ? a.result : undefined, locked: !!a.result && !unlocked, payment,
+    };
   }
+  function me(db) { const s = db.students.find((x) => x.id === ls(SID_KEY)); if (!s) fail(401, 'Please log in again.'); return s; }
   function admin() { if (ss(ADMIN_KEY) !== '1') fail(401, 'Admin login required.'); }
-  function finalize(db, a, answers, auto) {
-    a.status = 'submitted'; a.answers = answers; a.submittedAt = now(); a.autoSubmitted = !!auto; a.result = score(answers);
-  }
 
   const routes = {
     'GET /api/health': () => ({ ok: true }),
-    'GET /api/questions': () => publicQuestions(),
+    'GET /api/config': () => ({ payment: PAYMENT, boards: Object.values(BOARDS), maxViolations: MAX_VIOLATIONS }),
 
-    'POST /api/signup': (db, b) => {
-      const f = { name: titleCase(clean(b.name, 80)), dob: clean(b.dob, 10), grade: clean(b.grade, 10), school: clean(b.school, 150),
-        district: titleCase(clean(b.district, 60)), mobile: normMobile(b.mobile), parentName: titleCase(clean(b.parentName, 80)) };
+    'POST /api/signup': async (db, b) => {
+      const f = { board: clean(b.board, 10), name: titleCase(clean(b.name, 80)), dob: clean(b.dob, 10), grade: clean(b.grade, 10), school: clean(b.school, 150),
+        district: titleCase(clean(b.district, 60)), mobile: normMobile(b.mobile), parentName: titleCase(clean(b.parentName, 80)), password: String(b.password || '') };
+      if (!BOARDS[f.board]) fail(400, 'Please choose your board.');
       if (f.name.length < 2) fail(400, "Please enter the student's full name.");
       if (!/^\d{4}-\d{2}-\d{2}$/.test(f.dob) || isNaN(Date.parse(f.dob))) fail(400, 'Please enter a valid date of birth.');
       const age = (Date.now() - Date.parse(f.dob)) / (365.25 * 864e5);
       if (age < 8 || age > 25) fail(400, 'Please check the date of birth.');
-      if (!f.grade) fail(400, 'Please select the grade.');
+      if (!/^(6|7|8|9|10|11|12)$/.test(f.grade)) fail(400, 'Please select the grade.');
       if (f.school.length < 2) fail(400, 'Please enter the school name.');
       if (f.district.length < 2) fail(400, 'Please enter the district.');
       if (!/^[6-9]\d{9}$/.test(f.mobile)) fail(400, 'Please enter a valid 10-digit mobile number.');
       if (f.parentName.length < 2) fail(400, "Please enter the parent's name.");
+      if (f.password.length < 6) fail(400, 'Password must be at least 6 characters.');
       const dupe = db.students.find((s) => s.name.toLowerCase() === f.name.toLowerCase() && s.dob === f.dob && s.mobile === f.mobile);
       if (dupe) return { id: dupe.id, name: dupe.name, existing: true };
       const yy = String(new Date().getFullYear()).slice(-2);
       let id; do { id = `AGM${yy}${Math.floor(10000 + Math.random() * 90000)}`; } while (db.students.some((s) => s.id === id));
-      db.students.unshift({ id, ...f, createdAt: now() });
-      return { id, name: f.name, existing: false };
+      const { password, ...rest } = f;
+      db.students.unshift({ id, ...rest, passwordHash: await hash(password), createdAt: now() });
+      return { id, name: f.name, existing: false, questionnaire: QUESTIONNAIRES[questionnaireKeyFor(f.board, f.grade)].title };
     },
-    'POST /api/login': (db, b) => {
+    'POST /api/login': async (db, b) => {
       const id = clean(b.id, 20).toUpperCase().replace(/\s/g, '');
       const s = db.students.find((x) => x.id === id);
-      if (!s || s.dob !== clean(b.dob, 10)) fail(401, 'ID number and date of birth do not match.');
+      if (!s || s.passwordHash !== await hash(String(b.password || ''))) fail(401, 'User ID and password do not match.');
       ls(SID_KEY, s.id);
       return { ok: true };
     },
@@ -86,17 +103,19 @@
       return { students: rows.map((r) => ({ id: r.id, name: r.name })) };
     },
     'POST /api/logout': () => { ls(SID_KEY, null); return { ok: true }; },
-    'GET /api/me': (db) => { const s = me(db); return { profile: profile(s), attempt: attemptView(db.attempts[s.id]), examMinutes: 0 }; },
+    'GET /api/me': (db) => { const s = me(db); return { profile: profile(s), attempt: attemptView(db.attempts[s.id]), examMinutes: 0, payment: PAYMENT }; },
 
     'POST /api/exam/start': (db) => {
       const s = me(db);
-      if (!db.attempts[s.id]) db.attempts[s.id] = { status: 'in_progress', answers: {}, violations: 0, violationLog: [], startedAt: now(), submittedAt: null, autoSubmitted: false, result: null };
+      if (!db.attempts[s.id]) db.attempts[s.id] = { status: 'in_progress', questionnaire: questionnaireKeyFor(s.board, s.grade), answers: {}, violations: 0, violationLog: [],
+        startedAt: now(), submittedAt: null, autoSubmitted: false, result: null, paymentStatus: 'unpaid' };
       return { attempt: attemptView(db.attempts[s.id]), examMinutes: 0 };
     },
+    'GET /api/questions': (db) => { const s = me(db); const a = db.attempts[s.id]; return publicQuestionnaire(a ? a.questionnaire : questionnaireKeyFor(s.board, s.grade)); },
     'POST /api/exam/save': (db, b) => {
       const a = db.attempts[me(db).id];
       if (!a || a.status !== 'in_progress') return { ok: false };
-      a.answers = sanitizeAnswers(b.answers); return { ok: true };
+      a.answers = sanitizeAnswers(a.questionnaire, b.answers); return { ok: true };
     },
     'POST /api/exam/violation': (db, b) => {
       const a = db.attempts[me(db).id];
@@ -107,12 +126,29 @@
       const a = db.attempts[me(db).id];
       if (!a) fail(400, 'Exam not started.');
       if (a.status === 'submitted') return { attempt: attemptView(a) };
-      const answers = sanitizeAnswers(b.answers);
+      const answers = sanitizeAnswers(a.questionnaire, b.answers);
       const auto = !!b.auto && a.violations >= MAX_VIOLATIONS;
-      const missing = QUESTIONS.length - Object.keys(answers).length;
+      const missing = missingRequired(a.questionnaire, answers);
       if (missing > 0 && !auto) fail(400, `Please answer all questions. ${missing} remaining.`);
-      finalize(db, a, answers, auto);
+      Object.assign(a, { status: 'submitted', answers, submittedAt: now(), autoSubmitted: auto, result: score(a.questionnaire, answers) });
       return { attempt: attemptView(a) };
+    },
+    // Prototype: the payment is simulated and verified instantly.
+    'POST /api/payment': (db, b) => {
+      const a = db.attempts[me(db).id];
+      const ref = clean(b.ref, 40).replace(/\s/g, '');
+      if (!/^[A-Za-z0-9]{6,35}$/.test(ref)) fail(400, 'Please enter the transaction / UTR reference number from your payment app (any 6+ letters/digits in this prototype).');
+      if (!a || a.status !== 'submitted') fail(400, 'Payment can be submitted only after the assessment is completed.');
+      Object.assign(a, { paymentStatus: 'paid', paymentMethod: clean(b.method, 20) || 'UPI', paymentRef: ref, paidAt: now() });
+      return { attempt: attemptView(a) };
+    },
+    'POST /api/enquiry': (db, b) => {
+      const e = { name: titleCase(clean(b.name, 80)), phone: normMobile(b.phone), email: clean(b.email, 120), role: clean(b.role, 40), topic: clean(b.topic, 80), message: clean(b.message, 1000) };
+      if (e.name.length < 2) fail(400, 'Please enter your name.');
+      if (!/^[6-9]\d{9}$/.test(e.phone)) fail(400, 'Please enter a valid 10-digit mobile number.');
+      db.enquiries = db.enquiries || [];
+      db.enquiries.unshift({ id: Date.now(), ...e, createdAt: now() });
+      return { ok: true };
     },
 
     'POST /api/admin/login': (db, b) => { if (String(b.password || '') !== ADMIN_PASSWORD) fail(401, 'Incorrect password.'); ss(ADMIN_KEY, '1'); return { ok: true }; },
@@ -120,14 +156,14 @@
     'GET /api/admin/students': (db) => {
       admin();
       return {
-        maxViolations: MAX_VIOLATIONS,
+        maxViolations: MAX_VIOLATIONS, paymentRequired: true,
         students: db.students.map((s) => {
-          const a = db.attempts[s.id], r = a && a.result;
+          const a = db.attempts[s.id], r = a && a.result, k = a ? a.questionnaire : questionnaireKeyFor(s.board, s.grade);
           return {
-            ...profile(s), status: a ? a.status : 'not_started', violations: a ? a.violations : 0, startedAt: a?.startedAt || null,
-            submittedAt: a?.submittedAt || null, autoSubmitted: !!a?.autoSubmitted, total: r ? r.total : null, topStream: r ? r.streams[0].key : null,
-            streams: r ? r.recommendedStreams : null, dims: r ? Object.fromEntries(r.dimensions.map((d) => [d.key, d.score])) : null,
-            topInterests: r ? r.topInterests.map((t) => t.name) : null,
+            ...profile(s), boardName: (BOARDS[s.board] || BOARDS.state).short, questionnaire: k, questionnaireTitle: QUESTIONNAIRES[k].title,
+            status: a ? a.status : 'not_started', violations: a ? a.violations : 0, startedAt: a?.startedAt || null, submittedAt: a?.submittedAt || null,
+            autoSubmitted: !!a?.autoSubmitted, total: r ? r.total : null, topStream: r ? r.streams[0].key : null, streams: r ? r.recommendedStreams : null,
+            topInterests: r ? r.topInterests.map((t) => t.name) : null, payment: a && a.status === 'submitted' ? a.paymentStatus : null, paymentRef: a?.paymentRef || null, paymentMethod: a?.paymentMethod || null,
           };
         }),
       };
@@ -137,15 +173,33 @@
       const s = db.students.find((x) => x.id === url.searchParams.get('id'));
       if (!s) fail(404, 'Student not found.');
       const a = db.attempts[s.id], answers = a ? a.answers : {};
+      const qn = QUESTIONNAIRES[a ? a.questionnaire : questionnaireKeyFor(s.board, s.grade)];
+      const sec = Object.fromEntries(qn.sections.map((x) => [x.key, x.name]));
       return {
-        profile: profile(s),
-        attempt: a ? { ...attemptView(a), answers: undefined, violationLog: a.violationLog } : { status: 'not_started' },
-        responses: QUESTIONS.map((q) => ({ id: q.id, dim: q.dim, text: q.text, area: q.area, chosen: answers[q.id] ?? null,
-          chosenText: answers[q.id] != null ? q.options[answers[q.id]] : null, correct: q.correct ?? null, correctText: q.correct != null ? q.options[q.correct] : null })),
+        profile: profile(s), questionnaireTitle: qn.title,
+        attempt: a ? { ...attemptView(a, true), answers: undefined, violationLog: a.violationLog } : { status: 'not_started' },
+        responses: qn.questions.map((q) => {
+          const v = answers[q.id];
+          const chosenText = v === undefined ? null : q.type === 'text' ? v : q.type === 'multi' ? v.map((i) => q.options[i]).join(', ') : q.options[v];
+          return { id: q.id, dim: q.dim, section: sec[q.dim], type: q.type, text: q.text, chosen: v ?? null, chosenText, correct: q.correct ?? null, correctText: q.correct != null ? q.options[q.correct] : null };
+        }),
       };
     },
     'POST /api/admin/reset': (db, b) => { admin(); delete db.attempts[clean(b.id, 20)]; return { ok: true }; },
     'POST /api/admin/delete': (db, b) => { admin(); const id = clean(b.id, 20); delete db.attempts[id]; db.students = db.students.filter((s) => s.id !== id); return { ok: true }; },
+    'POST /api/admin/payment': (db, b) => {
+      admin(); const a = db.attempts[clean(b.id, 20)];
+      if (a) { a.paymentStatus = b.status === 'paid' ? 'paid' : 'unpaid'; a.paidAt = a.paymentStatus === 'paid' ? now() : null; }
+      return { ok: true };
+    },
+    'POST /api/admin/reset-password': async (db, b) => {
+      admin(); const s = db.students.find((x) => x.id === clean(b.id, 20));
+      if (!s) fail(404, 'Student not found.');
+      const pw = String(Math.floor(100000 + Math.random() * 900000));
+      s.passwordHash = await hash(pw);
+      return { password: pw };
+    },
+    'GET /api/admin/enquiries': (db) => { admin(); return { enquiries: db.enquiries || [] }; },
   };
 
   async function call(path, body, method) {
@@ -154,7 +208,7 @@
     const h = routes[`${method || (body !== undefined ? 'POST' : 'GET')} ${url.pathname}`];
     if (!h) fail(404, 'Not found');
     const db = store.get();
-    const out = h(db, body || {}, url);
+    const out = await h(db, body || {}, url);
     store.save(db);
     return JSON.parse(JSON.stringify(out));
   }
@@ -163,18 +217,20 @@
     const db = store.get();
     const esc = (v) => { const s = v == null ? '' : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
     const L = 'ABCDE';
-    const head = ['ID', 'Name', 'DOB', 'Grade', 'School', 'District', 'Mobile', 'Parent', 'Registered', 'Status', 'Submitted', 'Auto-submitted', 'Tab violations',
-      'Total /100', 'Interests /20', 'Personality /20', 'Attitude /20', 'Aptitude /25', 'Values /15', 'Numerical /7', 'Verbal /6', 'Logical /6', 'Applied /6',
-      'Stream 1', 'Stream 2', 'Top interests', ...QUESTIONS.map((q) => 'Q' + q.id)];
+    const head = ['ID', 'Name', 'DOB', 'Grade', 'Board', 'Questionnaire', 'School', 'District', 'Mobile', 'Parent', 'Registered', 'Status', 'Submitted', 'Auto-submitted', 'Tab violations',
+      'Payment', 'Payment ref', 'Total /100', 'Interests', 'Personality', 'Attitude', 'Aptitude', 'Values', 'Numerical', 'Verbal', 'Logical', 'Applied', 'Stream 1', 'Stream 2', 'Top interests',
+      ...Array.from({ length: 100 }, (_, i) => 'Q' + (i + 1))];
     const lines = [head.join(',')];
     for (const s of db.students) {
       const a = db.attempts[s.id], r = a && a.result, ans = a ? a.answers : {};
-      const d = r ? Object.fromEntries(r.dimensions.map((x) => [x.key, x.score])) : {};
-      const ap = r ? Object.fromEntries(r.aptitudeAreas.map((x) => [x.key, x.score])) : {};
-      lines.push([s.id, s.name, s.dob, s.grade, s.school, s.district, s.mobile, s.parentName, s.createdAt, a ? a.status : 'not_started', a?.submittedAt,
-        a?.autoSubmitted ? 'yes' : '', a ? a.violations : 0, r?.total, d.interests, d.personality, d.attitude, d.aptitude, d.values,
-        ap.numerical, ap.verbal, ap.logical, ap.applied, r?.recommendedStreams[0], r?.recommendedStreams[1], r?.topInterests.map((t) => t.name).join('; '),
-        ...QUESTIONS.map((q) => (ans[q.id] != null ? L[ans[q.id]] : ''))].map(esc).join(','));
+      const k = a ? a.questionnaire : questionnaireKeyFor(s.board, s.grade);
+      const d = r ? Object.fromEntries(r.dimensions.map((x) => [x.key, `${x.score}/${x.max}`])) : {};
+      const ap = r ? Object.fromEntries(r.aptitudeAreas.map((x) => [x.key, `${x.score}/${x.max}`])) : {};
+      lines.push([s.id, s.name, s.dob, s.grade, (BOARDS[s.board] || BOARDS.state).name, QUESTIONNAIRES[k].title, s.school, s.district, s.mobile, s.parentName, s.createdAt,
+        a ? a.status : 'not_started', a?.submittedAt, a?.autoSubmitted ? 'yes' : '', a ? a.violations : 0, a && a.status === 'submitted' ? a.paymentStatus : '', a?.paymentRef,
+        r?.total, d.interests, d.personality, d.attitude, d.aptitude, d.values, ap.numerical, ap.verbal, ap.logical, ap.applied,
+        r?.recommendedStreams[0], r?.recommendedStreams[1], r?.topInterests.map((t) => t.name).join('; '),
+        ...Array.from({ length: 100 }, (_, i) => (ans[i + 1] != null ? L[ans[i + 1]] : ''))].map(esc).join(','));
     }
     const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const link = document.createElement('a');
@@ -192,22 +248,22 @@
     if (page === 'exam.html') return;
     const bar = document.createElement('div');
     bar.className = 'demo-bar';
-    bar.innerHTML = `<b>Prototype</b> · sample data, stored only in this browser · <a href="#" id="demoReset">Reset demo data</a>`;
+    bar.innerHTML = `<b>Prototype</b> · sample data, stored only in this browser · payment is simulated · <a href="#" id="demoReset">Reset demo data</a>`;
     document.body.prepend(bar);
     bar.querySelector('#demoReset').onclick = (e) => {
       e.preventDefault();
       if (confirm('Reset the prototype to its original sample data? Students you added in this browser will be removed.')) { window.AGAMMock.reset(); location.href = 'index.html'; }
     };
-    if (page === 'index.html') {
-      const login = document.querySelector('#loginForm h3');
-      if (login) login.insertAdjacentHTML('afterend', `<div class="demo-hint">Try a sample student:<br>
-        <button type="button" class="chip" data-id="AGM2610001" data-dob="2010-06-15">AGM2610001 · new, ready to take the test</button>
-        <button type="button" class="chip" data-id="AGM2610002" data-dob="2009-11-02">AGM2610002 · completed, has a report</button></div>`);
+    if (page === 'login.html') {
+      const h = document.querySelector('#loginForm h3');
+      if (h) h.insertAdjacentHTML('afterend', `<div class="demo-hint">Try a sample student (password <b>demo1234</b>):<br>
+        <button type="button" class="chip" data-id="AGM2610001">AGM2610001 · State Board, Class 10 · ready to take the test</button>
+        <button type="button" class="chip" data-id="AGM2610003">AGM2610003 · CBSE, Class 9 · ready to take the test</button>
+        <button type="button" class="chip" data-id="AGM2610004">AGM2610004 · International, Class 12 · Grade 11 &amp; 12 test</button>
+        <button type="button" class="chip" data-id="AGM2610002">AGM2610002 · completed &amp; paid · has a Result Card</button></div>`);
       document.querySelectorAll('.demo-hint [data-id]').forEach((b) => b.onclick = () => {
-        const f = document.querySelector('#loginForm'); f.id.value = b.dataset.id; f.dob.value = b.dataset.dob;
+        const f = document.querySelector('#loginForm'); f.id.value = b.dataset.id; f.password.value = 'demo1234';
       });
-      const nav = document.querySelector('.nav-actions');
-      if (nav) nav.insertAdjacentHTML('afterbegin', '<a class="btn btn-ghost btn-sm" href="index.html#login" onclick="setTimeout(()=>location.reload(),0)">Sample login</a>');
     }
     if (page === 'admin.html') {
       const p = document.querySelector('#adminLogin .muted');

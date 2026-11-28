@@ -3,106 +3,118 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>[Prototype] AGAM Career Navigator — Student Assessment</title>
-  <meta name="description" content="Discover your interests, strengths and the academic stream that fits you best.">
+  <title>[Prototype] AGAM Career Navigator — Discover Your Potential. Define Your Direction.</title>
+  <meta name="description" content="A personalised Creative Career Assessment that helps students recognise their potential and discover pathways that align with their aspirations.">
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/site.css">
 </head>
-<body>
-  <header class="topbar">
-    <div class="container">
-      <a class="logo" href="index.html"><span class="logo-mark">★</span><span>AGAM<small>Career Navigator</small></span></a>
-      <div class="nav-actions">
-        <a class="btn btn-ghost btn-sm hide-sm" href="#how">How it works</a>
-        <a class="btn btn-ghost btn-sm" href="admin.html">Admin</a>
+<body data-page="home">
+  <header id="site-header"></header>
+
+  <main>
+    <!-- Introduction -->
+    <section class="home-hero">
+      <div class="container wrap">
+        <div>
+          <div class="eyebrow"><span>CALP</span> Creative Assessment Led Programme</div>
+          <h1>Discover Your Potential. <em>Define Your Direction.</em></h1>
+          <p>Every individual has a unique potential and an unexplored range of possibilities.</p>
+          <p>AGAM brings you a personalised assessment experience that helps you gain deeper insights into yourself, recognise your potential and discover pathways that align with your aspirations.</p>
+          <p class="closing">Make informed choices. Move forward with clarity. Shape a future that is truly yours.</p>
+          <div class="hero-ctas">
+            <a class="btn btn-primary btn-lg" href="register.html">Register for the assessment →</a>
+            <a class="btn btn-outline btn-lg" href="login.html">Login</a>
+          </div>
+        </div>
+        <aside class="card hero-panel">
+          <h3>Five dimensions. One clear picture of you.</h3>
+          <div class="dim-list">
+            <div class="dim-item"><span class="ic">✦</span>Career Interests &amp; Curiosity<b>20</b></div>
+            <div class="dim-item"><span class="ic o">◐</span>Personality-related Preferences<b>20</b></div>
+            <div class="dim-item"><span class="ic g">➚</span>Attitude &amp; Learning Approach<b>20</b></div>
+            <div class="dim-item"><span class="ic b">◇</span>Aptitude &amp; Reasoning Evidence<b>25</b></div>
+            <div class="dim-item"><span class="ic y">♥</span>Values &amp; Aspirations<b>15</b></div>
+          </div>
+          <p class="small muted" style="margin:14px 0 0">Separate questionnaires for State Board, CBSE, International Curriculum and Classes 11–12.</p>
+        </aside>
       </div>
-    </div>
-  </header>
+    </section>
 
-  <main class="hero">
-    <div class="container hero-grid">
-      <section>
-        <div class="eyebrow"><span>New</span> Assessment Led Programme</div>
-        <h1>Find the stream that <em>fits who you are.</em></h1>
-        <p class="lead">A 100-question assessment that looks at your interests, personality, learning attitude, reasoning and values — and gives you an instant, personal career report.</p>
-
-        <div class="dims-strip">
-          <div class="dim-chip"><b>20</b><span>Interests</span></div>
-          <div class="dim-chip"><b>20</b><span>Personality</span></div>
-          <div class="dim-chip"><b>20</b><span>Attitude</span></div>
-          <div class="dim-chip"><b>25</b><span>Aptitude</span></div>
-          <div class="dim-chip"><b>15</b><span>Values</span></div>
+    <!-- Highlights -->
+    <section class="section tint">
+      <div class="container">
+        <div class="section-head center">
+          <span class="kicker">Highlights</span>
+          <h2>Guidance that starts with understanding you</h2>
+          <p>Structured assessments, personalised guidance, higher education awareness and skill development — in one place.</p>
         </div>
-
-        <div class="steps" id="how">
-          <div class="step"><div class="step-n">1</div><div><h4>Register</h4><p>Fill in your details once. You'll receive a unique ID number.</p></div></div>
-          <div class="step"><div class="step-n">2</div><div><h4>Log in & take the assessment</h4><p>Use your ID number and date of birth. Takes about 30–40 minutes.</p></div></div>
-          <div class="step"><div class="step-n">3</div><div><h4>Get your report instantly</h4><p>See your five dimension scores, top interests and suggested streams.</p></div></div>
+        <div class="grid c4">
+          <div class="card feature"><span class="ic">✦</span><h3>Assessment-led guidance</h3><p>Structured assessments build self-awareness and support meaningful career exploration.</p></div>
+          <div class="card feature"><span class="ic o">⌂</span><h3>Board-specific questionnaires</h3><p>Separate assessments for State Board, CBSE and International Curriculum students, plus Classes 11–12.</p></div>
+          <div class="card feature"><span class="ic g">▤</span><h3>Individual Result Card</h3><p>Dimension-wise scores, top interest areas, reasoning profile and suggested pathways.</p></div>
+          <div class="card feature"><span class="ic b">☏</span><h3>One-to-one counselling</h3><p>Personalised telephonic counselling to discuss your findings and next steps.</p></div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <section class="card auth-card" id="auth">
-        <div class="tabs" role="tablist">
-          <button class="tab active" data-tab="signup" role="tab">New student</button>
-          <button class="tab" data-tab="login" role="tab">I have an ID</button>
+    <!-- Boards -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker">Registration</span>
+          <h2>Choose your board to begin</h2>
+          <p>Each board has its own questionnaire, designed around what students study.</p>
         </div>
+        <div class="boards">
+          <a class="board-card" href="register.html?board=state"><span class="ic">🏫</span><h3>State Board</h3><p>For students studying under the State Board syllabus.</p><span class="go">Register →</span></a>
+          <a class="board-card" href="register.html?board=cbse"><span class="ic o">📘</span><h3>CBSE</h3><p>For students of schools affiliated to the Central Board of Secondary Education.</p><span class="go">Register →</span></a>
+          <a class="board-card" href="register.html?board=intl"><span class="ic g">🌐</span><h3>International Curriculum</h3><p>For Cambridge IGCSE and IB MYP students.</p><span class="go">Register →</span></a>
+        </div>
+        <div class="note" style="margin-top:18px"><span>ℹ</span><span><b>In Class 11 or 12?</b> Choose your board — you'll automatically take the Grade 11 &amp; 12 assessment, focused on degrees, entrance examinations and higher education planning.</span></div>
+      </div>
+    </section>
 
-        <form id="signupForm" class="auth-inner" novalidate autocomplete="off">
-          <h3>Create your profile</h3>
-          <p class="muted small">All fields are required.</p>
-          <div class="form-error hidden"></div>
-          <div class="field"><label>Student's full name <span class="req">*</span></label><input class="input" name="name" maxlength="80" placeholder="e.g. Priya Sundar" required></div>
-          <div class="grid-2">
-            <div class="field"><label>Date of birth <span class="req">*</span></label><input class="input" type="date" name="dob" required></div>
-            <div class="field"><label>Grade <span class="req">*</span></label>
-              <select class="input" name="grade" required>
-                <option value="">Select</option>
-                <option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option>
-              </select>
-            </div>
-          </div>
-          <div class="field"><label>School name <span class="req">*</span></label><input class="input" name="school" maxlength="150" placeholder="e.g. Government Higher Secondary School" required></div>
-          <div class="grid-2">
-            <div class="field"><label>District <span class="req">*</span></label><input class="input" name="district" list="districts" maxlength="60" placeholder="Start typing…" required></div>
-            <div class="field"><label>Mobile number <span class="req">*</span></label>
-              <div class="input-group"><span class="prefix">+91</span><input class="input" name="mobile" inputmode="numeric" maxlength="10" placeholder="10-digit number" required></div>
-            </div>
-          </div>
-          <div class="field"><label>Parent's / guardian's name <span class="req">*</span></label><input class="input" name="parentName" maxlength="80" placeholder="e.g. Sundar Raman" required></div>
-          <button class="btn btn-primary btn-block btn-lg" type="submit">Register & get my ID →</button>
-        </form>
+    <!-- How it works -->
+    <section class="section tint">
+      <div class="container">
+        <div class="section-head center">
+          <span class="kicker">How it works</span>
+          <h2>From registration to clarity</h2>
+        </div>
+        <div class="timeline">
+          <div class="tstep"><h4>Register</h4><p>Choose your board, fill in your details and set a password. You receive a unique User ID.</p></div>
+          <div class="tstep"><h4>Take the assessment</h4><p>Log in with your User ID and password and complete the questionnaire in one sitting.</p></div>
+          <div class="tstep"><h4>Pay &amp; unlock</h4><p>Complete the payment by UPI, GPay or Paytm to unlock your Result Card.</p></div>
+          <div class="tstep"><h4>Result &amp; counselling</h4><p>View your Career Discovery Scorecard and discuss it in a one-to-one counselling session.</p></div>
+        </div>
+      </div>
+    </section>
 
-        <form id="loginForm" class="auth-inner hidden" novalidate>
-          <h3>Welcome back</h3>
-          <p class="muted small">Log in with the ID number you received at registration.</p>
-          <div class="form-error hidden"></div>
-          <div class="field"><label>Unique ID number</label><input class="input" name="id" placeholder="e.g. AGM2612345" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.06em;font-weight:700" required></div>
-          <div class="field"><label>Date of birth</label><input class="input" type="date" name="dob" required></div>
-          <button class="btn btn-primary btn-block btn-lg" type="submit">Log in →</button>
-          <p class="small muted" style="text-align:center;margin:16px 0 0">Forgot your ID? <a href="#" id="findIdLink">Find it with your mobile number</a></p>
-        </form>
-      </section>
-    </div>
+    <!-- CTA -->
+    <section class="section dark">
+      <div class="container" style="display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap">
+        <div style="max-width:620px">
+          <span class="kicker">Why it matters</span>
+          <h2 style="color:#fff">Transform career confusion into clarity.</h2>
+          <p class="lead" style="margin:0">Understand yourself, recognise your strengths, explore diverse opportunities and make confident decisions about your future.</p>
+        </div>
+        <div class="hero-ctas" style="margin:0">
+          <a class="btn btn-accent btn-lg" href="register.html">Register now</a>
+          <a class="btn btn-lg" style="background:rgba(255,255,255,.12);color:#fff" href="why.html">Why assessment?</a>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <datalist id="districts">
-    <option>Ariyalur</option><option>Chengalpattu</option><option>Chennai</option><option>Coimbatore</option><option>Cuddalore</option><option>Dharmapuri</option>
-    <option>Dindigul</option><option>Erode</option><option>Kallakurichi</option><option>Kancheepuram</option><option>Kanniyakumari</option><option>Karur</option>
-    <option>Krishnagiri</option><option>Madurai</option><option>Mayiladuthurai</option><option>Nagapattinam</option><option>Namakkal</option><option>Nilgiris</option>
-    <option>Perambalur</option><option>Pudukkottai</option><option>Ramanathapuram</option><option>Ranipet</option><option>Salem</option><option>Sivaganga</option>
-    <option>Tenkasi</option><option>Thanjavur</option><option>Theni</option><option>Thoothukudi</option><option>Tiruchirappalli</option><option>Tirunelveli</option>
-    <option>Tirupathur</option><option>Tiruppur</option><option>Tiruvallur</option><option>Tiruvannamalai</option><option>Tiruvarur</option><option>Vellore</option>
-    <option>Viluppuram</option><option>Virudhunagar</option>
-  </datalist>
-
+  <footer id="site-footer"></footer>
   <script src="js/questions.js"></script>
   <script src="js/scoring.js"></script>
   <script src="data/demo-data.js"></script>
   <script src="js/mock-api.js"></script>
-  <script src="js/common.js"></script>
-  <script src="js/index.js"></script>
+  <script src="js/layout.js"></script>
 </body>
 </html>

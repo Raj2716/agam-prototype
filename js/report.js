@@ -5,6 +5,10 @@ function renderReport(r, opts = {}) {
   const pct = Math.round(r.total);
   const C = 2 * Math.PI * 74;
   const top = r.streams.slice(0, 2);
+  const apt = r.dimensions.find((d) => d.key === 'aptitude');
+  const senior = r.questionnaire === 'senior';
+  const info = (r.extras || []).filter((x) => x.section === 'info' && x.answer);
+  const refl = (r.extras || []).filter((x) => x.section === 'reflection' && x.answer);
 
   const html = `
   <div class="report">
@@ -18,8 +22,8 @@ function renderReport(r, opts = {}) {
         <div class="val"><div><b>${r.total}</b><small>out of 100</small></div></div>
       </div>
       <div>
-        <div class="small" style="opacity:.75;font-weight:700;letter-spacing:.08em;text-transform:uppercase">Combined assessment score</div>
-        <h2>${opts.name ? esc(opts.name) + ', your' : 'Your'} suggested streams to explore</h2>
+        <div class="small" style="opacity:.75;font-weight:700;letter-spacing:.08em;text-transform:uppercase">Career Discovery Scorecard${r.title ? ' · ' + esc(r.title) : ''}</div>
+        <h2>${opts.name ? esc(opts.name) + ', your' : 'Your'} ${senior ? 'suitable pathways' : 'suggested streams'} to explore</h2>
         <p>Based on your interests, reasoning, attitude and values together — not on the total score alone.</p>
         <div class="stream-pills">${top.map((s, i) => `<span class="stream-pill ${i === 0 ? 'top' : ''}">${i === 0 ? '★ ' : ''}${esc(s.name)}</span>`).join('')}</div>
       </div>
@@ -50,7 +54,7 @@ function renderReport(r, opts = {}) {
     </div>
 
     <section class="card card-pad">
-      <div class="section-title"><h3>Academic stream fit</h3><span class="muted small">70% interest fit · 30% related reasoning</span></div>
+      <div class="section-title"><h3>${esc(r.streamsTitle || 'Academic stream fit')}</h3><span class="muted small">70% interest fit · 30% related reasoning</span></div>
       <div class="streams">
         ${r.streams.map((s, i) => `
           <div class="stream ${i < 2 ? 'rec' : ''}">
@@ -64,7 +68,7 @@ function renderReport(r, opts = {}) {
     </section>
 
     <section class="card card-pad">
-      <div class="section-title"><h3>Reasoning profile</h3><span class="muted small">Aptitude ${r.dimensions[3].score}/25</span></div>
+      <div class="section-title"><h3>Reasoning profile</h3><span class="muted small">Aptitude ${apt.score}/${apt.max}</span></div>
       <div class="apt-grid">
         ${r.aptitudeAreas.map((a) => `
           <div class="apt">
@@ -100,6 +104,18 @@ function renderReport(r, opts = {}) {
         <ul class="next-steps">${r.nextSteps.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>
       </section>
     </div>
+
+    ${info.length || refl.length ? `
+    <div class="two-col">
+      ${info.length ? `<section class="card card-pad">
+        <div class="section-title"><h3>Student information</h3></div>
+        <div class="extras-list">${info.map((x) => `<div><span>${esc(x.text)}</span><span>${esc(x.answer)}</span></div>`).join('')}</div>
+      </section>` : ''}
+      ${refl.length ? `<section class="card card-pad">
+        <div class="section-title"><h3>Your reflections &amp; future preferences</h3></div>
+        <div class="extras-list">${refl.map((x) => `<div><span>${esc(x.text)}</span><span>${esc(x.answer)}</span></div>`).join('')}</div>
+      </section>` : ''}
+    </div>` : ''}
 
     <p class="disclaimer">These results are exploration suggestions, not a definitive career decision. Please discuss them with your parents and teachers, and consider your subject marks and eligibility requirements before choosing a stream. ${r.unanswered ? `<b>${r.unanswered} question(s) were left unanswered.</b>` : ''}</p>
   </div>`;

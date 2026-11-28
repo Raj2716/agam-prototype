@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>[Prototype] Contact — AGAM Career Navigator</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body data-page="contact">
+  <header id="site-header"></header>
+
+  <main>
+    <section class="page-hero">
+      <div class="container">
+        <span class="kicker">Contact Us</span>
+        <h1>Let's Navigate the Future Together!</h1>
+        <p>Whether you are a student exploring possibilities, a parent seeking guidance or an educational institution looking to empower students, AGAM Career Navigator is here to support your journey.</p>
+        <div class="crumbs"><a href="#enquiry">Enquiry</a><a href="#registration">Registration</a></div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:36px">
+      <div class="container contact-grid">
+        <div>
+          <h2 style="font-size:1.6rem">Connect with Us</h2>
+          <ul class="connect-list">
+            <li><span>🏫</span>School and institutional partnerships</li>
+            <li><span>☏</span>Career guidance programme enquiries</li>
+            <li><span>▤</span>Student assessment registrations</li>
+            <li><span>👪</span>Parent and teacher awareness programmes</li>
+            <li><span>✦</span>Workshops and skill development initiatives</li>
+          </ul>
+          <div class="card card-pad" id="registration" style="margin-top:22px">
+            <h3 style="font-size:1.1rem">Registration</h3>
+            <p class="muted small">Students can register directly for the assessment. Choose your board on the next page.</p>
+            <a class="btn btn-primary btn-block" href="register.html">Register for the assessment →</a>
+          </div>
+        </div>
+
+        <div class="card card-pad" id="enquiry">
+          <form id="enquiryForm" novalidate>
+            <h2 style="font-size:1.4rem">Send an enquiry</h2>
+            <p class="muted small">We'll get back to you on the number you share.</p>
+            <div class="form-error hidden"></div>
+            <div class="grid-2">
+              <div class="field"><label>Your name <span class="req">*</span></label><input class="input" name="name" maxlength="80" required></div>
+              <div class="field"><label>Mobile number <span class="req">*</span></label><div class="input-group"><span class="prefix">+91</span><input class="input" name="phone" inputmode="numeric" maxlength="10" required></div></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Email</label><input class="input" type="email" name="email" maxlength="120"></div>
+              <div class="field"><label>I am a</label>
+                <select class="input" name="role"><option>Student</option><option>Parent</option><option>Teacher</option><option>School / Institution</option><option>Other</option></select>
+              </div>
+            </div>
+            <div class="field"><label>Enquiry about</label>
+              <select class="input" name="topic">
+                <option>Student assessment registration</option>
+                <option>Career guidance programme</option>
+                <option>School and institutional partnership</option>
+                <option>Parent and teacher awareness programme</option>
+                <option>Workshops and skill development</option>
+                <option>Counselling</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="field"><label>Message</label><textarea class="input" name="message" maxlength="1000" placeholder="Tell us how we can help"></textarea></div>
+            <button class="btn btn-primary btn-lg btn-block" type="submit">Send enquiry</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <script src="js/questions.js"></script>
+  <script src="js/scoring.js"></script>
+  <script src="data/demo-data.js"></script>
+  <script src="js/mock-api.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/contact.js"></script>
+</body>
+</html>
