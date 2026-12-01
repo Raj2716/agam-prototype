@@ -50,6 +50,8 @@
 .home-hero p.closing { font-weight: 700; color: var(--ink); }
 .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
 .hero-panel { padding: 26px; border-radius: 26px; box-shadow: var(--shadow-lg); }
+.hero-art { border-radius: 30px; box-shadow: var(--shadow-lg); overflow: hidden; background: #f3f0ff; line-height: 0; }
+.hero-art img { display: block; width: 100%; height: auto; }
 .hero-panel h3 { font-size: 1.05rem; margin-bottom: 14px; }
 .dim-list { display: grid; gap: 10px; }
 .dim-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); font-weight: 700; font-size: .92rem; }
@@ -83,12 +85,14 @@
 
 /* about */
 .founder { display: grid; grid-template-columns: 300px 1fr; gap: 40px; align-items: start; }
-.founder-card { padding: 26px; text-align: center; position: sticky; top: 90px; }
-.founder-photo { width: 150px; height: 150px; margin: 0 auto 16px; border-radius: 50%; display: grid; place-items: center; font-size: 3rem; font-weight: 800; color: #fff; background: conic-gradient(from 200deg, #4f3df0, #8b5cf6, #ff7a45, #4f3df0); box-shadow: 0 20px 40px -20px rgba(79, 61, 240, .8); }
+.founder-card { padding: 0 26px 26px; overflow: hidden; text-align: center; position: sticky; top: 90px; }
+.founder-photo { display: block; width: calc(100% + 52px); max-width: none; height: auto; aspect-ratio: 4 / 5; margin: 0 -26px 20px; object-fit: cover; object-position: center top; border-radius: 0; }
 .founder-card h3 { margin: 0; font-size: 1.3rem; }
 .founder-card .role { color: var(--brand); font-weight: 700; margin-top: 4px; }
 .cred { display: inline-block; margin-top: 12px; padding: 7px 14px; border-radius: 99px; background: var(--ink); color: #fff; font-weight: 800; font-size: .85rem; letter-spacing: .02em; }
-.founder-card .tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 16px; }
+.founder-card .tags { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 18px; }
+.founder-card .tags .chip { display: flex; align-items: center; justify-content: center; padding: 8px 10px; border-radius: 12px; line-height: 1.25; text-align: center; }
+.founder-card .tags .chip:first-child { background: var(--brand); color: #fff; }
 .quote { font-size: 1.35rem; font-weight: 700; line-height: 1.4; letter-spacing: -.01em; padding: 22px 26px; border-left: 5px solid var(--accent); background: var(--accent-soft); border-radius: 0 16px 16px 0; margin: 0 0 24px; color: var(--ink); }
 .prose p { color: var(--ink-2); font-size: 1rem; }
 .vmv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
@@ -98,9 +102,16 @@
 .pillars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
 
 /* why */
-.why-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-.why-item { display: flex; gap: 12px; align-items: flex-start; padding: 18px; border-radius: 18px; background: #0f1a3d; color: #fff; font-weight: 700; font-size: .95rem; line-height: 1.35; }
-.why-item .dot2 { flex: none; width: 14px; height: 14px; border-radius: 50%; margin-top: 4px; }
+.why-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.why-item { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 10px; padding: 22px 20px 20px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--c); box-shadow: var(--shadow); transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+.why-item::after { content: ""; position: absolute; right: -40px; top: -40px; width: 120px; height: 120px; border-radius: 50%; background: var(--cs); opacity: .9; transition: transform .3s ease; z-index: 0; }
+.why-item > * { position: relative; z-index: 1; }
+.why-item:hover { transform: translateY(-5px); border-color: var(--c); box-shadow: 0 18px 40px -18px var(--c); }
+.why-item:hover::after { transform: scale(1.25); }
+.why-ic { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: var(--c); color: #fff; box-shadow: 0 10px 20px -10px var(--c); }
+.why-ic svg { width: 24px; height: 24px; }
+.why-n { position: absolute; top: 20px; right: 20px; font-size: .8rem; font-weight: 800; letter-spacing: .06em; color: var(--c); }
+.why-item p { margin: 4px 0 0; color: var(--ink); font-weight: 700; font-size: 1rem; line-height: 1.4; }
 .aap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
 .aap .card { padding: 26px; }
 .aap .num { font-size: .78rem; font-weight: 800; letter-spacing: .1em; color: var(--ink-3); }
@@ -142,7 +153,7 @@
 .site-footer .logo small, .site-footer .muted { color: #9aa3c7; }
 .footer-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 30px; }
 .footer-grid h4 { font-size: .8rem; text-transform: uppercase; letter-spacing: .1em; color: #9aa3c7; margin-bottom: 12px; }
-.footer-grid a:not(.logo) { display: block; color: #dfe3f5; font-weight: 600; font-size: .92rem; padding: 4px 0; }
+.footer-grid a:not(.logo):not(.nx-logo) { display: block; color: #dfe3f5; font-weight: 600; font-size: .92rem; padding: 4px 0; }
 .footer-base { border-top: 1px solid rgba(255, 255, 255, .1); margin-top: 32px; padding-top: 18px; }
 
 /* exam: multi-select & text answers */
@@ -202,3 +213,14 @@ textarea.input { min-height: 120px; resize: vertical; user-select: text; -webkit
   .quote { font-size: 1.12rem; }
   .page-hero { padding: 36px 0 28px; }
 }
+
+/* why: major questions */
+.big-qs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+.big-q { padding: 22px 20px; display: flex; flex-direction: column; gap: 8px; }
+.big-q .n { font-size: .8rem; font-weight: 800; letter-spacing: .08em; color: var(--brand); }
+.big-q h3 { margin: 0; font-size: 1.12rem; line-height: 1.3; }
+.big-q p { margin: 0; color: var(--ink-2); font-size: .93rem; line-height: 1.5; }
+.center-text { text-align: center; }
+.hero-ctas.center { justify-content: center; }
+@media (max-width: 1000px) { .big-qs { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .big-qs { grid-template-columns: 1fr; } }

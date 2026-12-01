@@ -640,5 +640,5 @@ function publicQuestionnaire(key) {
 
 module.exports = { QUESTIONNAIRES, BOARDS, SCALES, questionnaireKeyFor, publicQuestionnaire };
 
-window.AGAMQuestions = module.exports;
+window.NxpathQuestions = module.exports;
 })();

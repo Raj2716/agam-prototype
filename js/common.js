@@ -4,7 +4,7 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 async function api(path, body, { method } = {}) {
-  if (window.AGAMMock) return window.AGAMMock.call(path, body, method); // static prototype (GitHub Pages)
+  if (window.NxpathMock) return window.NxpathMock.call(path, body, method); // static prototype (GitHub Pages)
   let res;
   for (let attempt = 0; attempt < 3; attempt++) {
     try {

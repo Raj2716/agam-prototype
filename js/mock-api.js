@@ -5,12 +5,12 @@
  * seeded from data/demo-data.js (dummy students). Payment is simulated.
  */
 (function () {
-  const { QUESTIONNAIRES, BOARDS, questionnaireKeyFor, publicQuestionnaire } = window.AGAMQuestions;
-  const { score } = window.AGAMScoring;
-  const DB_KEY = 'agam_demo_db_v2', SID_KEY = 'agam_demo_sid', ADMIN_KEY = 'agam_demo_admin';
+  const { QUESTIONNAIRES, BOARDS, questionnaireKeyFor, publicQuestionnaire } = window.NxpathQuestions;
+  const { score } = window.NxpathScoring;
+  const DB_KEY = 'nxpath_demo_db_v1', SID_KEY = 'nxpath_demo_sid', ADMIN_KEY = 'nxpath_demo_admin';
   const ADMIN_PASSWORD = 'demo123';
   const MAX_VIOLATIONS = 3;
-  const PAYMENT = { fee: 499, upiId: 'agam.demo@upi', upiName: 'AGAM Career Navigator (demo)' };
+  const PAYMENT = { fee: 499, upiId: 'nxpath.demo@upi', upiName: 'Nxpath Career Navigator (demo)' };
 
   const store = {
     get() {
@@ -18,12 +18,12 @@
       return this.reset();
     },
     save(db) { try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch {} },
-    reset() { const db = JSON.parse(JSON.stringify(window.AGAM_SEED)); this.save(db); return db; },
+    reset() { const db = JSON.parse(JSON.stringify(window.NXPATH_SEED)); this.save(db); return db; },
   };
   const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { return null; } };
   const ss = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch { return null; } };
   async function hash(pw) {
-    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('agam:' + pw));
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('nxpath:' + pw));
     return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
   }
 
@@ -85,7 +85,7 @@
       const dupe = db.students.find((s) => s.name.toLowerCase() === f.name.toLowerCase() && s.dob === f.dob && s.mobile === f.mobile);
       if (dupe) return { id: dupe.id, name: dupe.name, existing: true };
       const yy = String(new Date().getFullYear()).slice(-2);
-      let id; do { id = `AGM${yy}${Math.floor(10000 + Math.random() * 90000)}`; } while (db.students.some((s) => s.id === id));
+      let id; do { id = `NXP${yy}${Math.floor(10000 + Math.random() * 90000)}`; } while (db.students.some((s) => s.id === id));
       const { password, ...rest } = f;
       db.students.unshift({ id, ...rest, passwordHash: await hash(password), createdAt: now() });
       return { id, name: f.name, existing: false, questionnaire: QUESTIONNAIRES[questionnaireKeyFor(f.board, f.grade)].title };
@@ -235,12 +235,12 @@
     const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
-    link.download = `agam-results-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `nxpath-results-${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(link); link.click(); link.remove();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
 
-  window.AGAMMock = { call, exportCsv, reset: () => { store.reset(); ls(SID_KEY, null); ss(ADMIN_KEY, null); } };
+  window.NxpathMock = { call, exportCsv, reset: () => { store.reset(); ls(SID_KEY, null); ss(ADMIN_KEY, null); } };
 
   // ---- prototype UI hints ----
   document.addEventListener('DOMContentLoaded', () => {
@@ -252,15 +252,15 @@
     document.body.prepend(bar);
     bar.querySelector('#demoReset').onclick = (e) => {
       e.preventDefault();
-      if (confirm('Reset the prototype to its original sample data? Students you added in this browser will be removed.')) { window.AGAMMock.reset(); location.href = 'index.html'; }
+      if (confirm('Reset the prototype to its original sample data? Students you added in this browser will be removed.')) { window.NxpathMock.reset(); location.href = 'index.html'; }
     };
     if (page === 'login.html') {
       const h = document.querySelector('#loginForm h3');
       if (h) h.insertAdjacentHTML('afterend', `<div class="demo-hint">Try a sample student (password <b>demo1234</b>):<br>
-        <button type="button" class="chip" data-id="AGM2610001">AGM2610001 · State Board, Class 10 · ready to take the test</button>
-        <button type="button" class="chip" data-id="AGM2610003">AGM2610003 · CBSE, Class 9 · ready to take the test</button>
-        <button type="button" class="chip" data-id="AGM2610004">AGM2610004 · International, Class 12 · Grade 11 &amp; 12 test</button>
-        <button type="button" class="chip" data-id="AGM2610002">AGM2610002 · completed &amp; paid · has a Result Card</button></div>`);
+        <button type="button" class="chip" data-id="NXP2610001">NXP2610001 · State Board, Class 10 · ready to take the test</button>
+        <button type="button" class="chip" data-id="NXP2610003">NXP2610003 · CBSE, Class 9 · ready to take the test</button>
+        <button type="button" class="chip" data-id="NXP2610004">NXP2610004 · International, Class 12 · Grade 11 &amp; 12 test</button>
+        <button type="button" class="chip" data-id="NXP2610002">NXP2610002 · completed &amp; paid · has a Result Card</button></div>`);
       document.querySelectorAll('.demo-hint [data-id]').forEach((b) => b.onclick = () => {
         const f = document.querySelector('#loginForm'); f.id.value = b.dataset.id; f.password.value = 'demo1234';
       });

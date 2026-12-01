@@ -16,7 +16,7 @@
 
   const Q = data.questions;
   const secOf = Object.fromEntries(data.sections.map((d, i) => [d.key, { ...d, n: i + 1 }]));
-  const LS_KEY = 'agam_answers_' + me.profile.id + '_' + data.key;
+  const LS_KEY = 'nxpath_answers_' + me.profile.id + '_' + data.key;
   let answers = { ...(att.answers || {}) };
   try { Object.assign(answers, JSON.parse(localStorage.getItem(LS_KEY) || '{}')); } catch {}
   const isAnswered = (q) => { const v = answers[q.id]; return v !== undefined && v !== null && v !== '' && !(Array.isArray(v) && !v.length); };
@@ -169,7 +169,7 @@
       try {
         await api('/api/exam/submit', { answers, auto: auto || false });
         try { localStorage.removeItem(LS_KEY); } catch {}
-        sessionStorage.setItem('agam_just_submitted', '1');
+        sessionStorage.setItem('nxpath_just_submitted', '1');
         window.removeEventListener('beforeunload', beforeUnload);
         if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
         location.replace('dashboard.html');

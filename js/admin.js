@@ -30,7 +30,7 @@
     finally { busy(btn, false); }
   });
   $('#logout').onclick = async () => { await api('/api/admin/logout', {}).catch(() => {}); location.reload(); };
-  $('#exportCsv').onclick = () => { if (window.AGAMMock) window.AGAMMock.exportCsv(); else location.href = 'api/admin/export.csv'; };
+  $('#exportCsv').onclick = () => { if (window.NxpathMock) window.NxpathMock.exportCsv(); else location.href = 'api/admin/export.csv'; };
   $$('.admin-tabs button').forEach((b) => b.onclick = () => {
     $$('.admin-tabs button').forEach((x) => x.classList.toggle('active', x === b));
     $('#tabStudents').classList.toggle('hidden', b.dataset.tab !== 'students');

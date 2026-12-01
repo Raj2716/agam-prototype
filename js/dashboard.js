@@ -33,14 +33,14 @@
     $('#headActions').innerHTML = `<button class="btn btn-outline" onclick="window.print()">⬇ Download / Print Result Card</button>`;
     main.innerHTML = renderReport(a.result, { name: p.name.split(' ')[0] });
     animateReport(main);
-    const flag = sessionStorage.getItem('agam_just_submitted') || sessionStorage.getItem('agam_just_paid');
-    if (flag) { sessionStorage.removeItem('agam_just_submitted'); sessionStorage.removeItem('agam_just_paid'); toast('Here is your Result Card!', 'ok'); }
+    const flag = sessionStorage.getItem('nxpath_just_submitted') || sessionStorage.getItem('nxpath_just_paid');
+    if (flag) { sessionStorage.removeItem('nxpath_just_submitted'); sessionStorage.removeItem('nxpath_just_paid'); toast('Here is your Result Card!', 'ok'); }
     return;
   }
 
   // ---------- Payment (result locked) ----------
   if (a.status === 'submitted' && a.locked) {
-    if (sessionStorage.getItem('agam_just_submitted')) { sessionStorage.removeItem('agam_just_submitted'); toast('Assessment submitted successfully!', 'ok'); }
+    if (sessionStorage.getItem('nxpath_just_submitted')) { sessionStorage.removeItem('nxpath_just_submitted'); toast('Assessment submitted successfully!', 'ok'); }
     renderPayment();
     return;
   }
@@ -82,7 +82,7 @@
         </div>`;
       return;
     }
-    const upiLink = cfg.upiId ? `upi://pay?pa=${encodeURIComponent(cfg.upiId)}&pn=${encodeURIComponent(cfg.upiName || 'AGAM')}&am=${encodeURIComponent(cfg.fee)}&cu=INR&tn=${encodeURIComponent('Result Card ' + p.id)}` : '';
+    const upiLink = cfg.upiId ? `upi://pay?pa=${encodeURIComponent(cfg.upiId)}&pn=${encodeURIComponent(cfg.upiName || 'Nxpath')}&am=${encodeURIComponent(cfg.fee)}&cu=INR&tn=${encodeURIComponent('Result Card ' + p.id)}` : '';
     main.innerHTML = `
       <div class="card pay-card">
         <span class="badge ok">✓ Assessment submitted</span>
@@ -114,7 +114,7 @@
       const btn = $('button[type=submit]', f); busy(btn, true, 'Submitting…');
       try {
         const r = await api('/api/payment', { method, ref: f.ref.value });
-        if (r.attempt.result) sessionStorage.setItem('agam_just_paid', '1');
+        if (r.attempt.result) sessionStorage.setItem('nxpath_just_paid', '1');
         location.reload();
       } catch (ex) { err.textContent = ex.message; err.classList.remove('hidden'); busy(btn, false); }
     });

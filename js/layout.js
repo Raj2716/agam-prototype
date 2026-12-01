@@ -2,14 +2,34 @@
 // Shared header (with mobile menu) and footer for the public pages.
 // Change the brand name here in one place.
 window.SITE = {
-  brand: 'AGAM',
+  brand: 'Nxpath',
   tagline: 'Career Navigator',
   programme: 'Creative Assessment Led Programme (CALP)',
+};
+
+// The Nxpath logo: the Horizon road symbol (a road running to a rising sun) + "Nx" bold / "path" light in Poppins.
+// Colours and sizes come from CSS (.nx-logo in style.css).
+let nxLogoCount = 0;
+const nxIcon = () => {
+  const id = 'nxclip' + (++nxLogoCount);
+  return `<svg class="nx-icon" viewBox="0 0 64 64" aria-hidden="true">
+    <clipPath id="${id}"><rect width="64" height="64" rx="16"/></clipPath>
+    <rect width="64" height="64" rx="16" fill="#4F3DF0"/>
+    <g clip-path="url(#${id})"><circle cx="32" cy="27" r="9" fill="#FF7A45"/><rect x="0" y="27" width="64" height="37" fill="#3324C9"/>
+    <path d="M29.6 27 H34.4 L50 64 H14 Z" fill="#fff"/><path d="M31.4 33 h1.2 l.5 5 h-2.2z M30.9 42 h2.2 l.8 8 h-3.8z M30.2 55 h3.6 l1 9 h-5.6z" fill="#FF7A45"/></g>
+  </svg>`;
+};
+window.nxLogo = function (href = 'index.html', extra = '') {
+  const open = href === 'none' ? '<span class="nx-logo" role="img" aria-label="Nxpath">' : `<a class="nx-logo" href="${href}" aria-label="Nxpath — home">`;
+  const logo = `${open}${nxIcon()}<span class="nx-word" aria-hidden="true"><b>Nx</b><span>path</span></span>${href === 'none' ? '</span>' : '</a>'}`;
+  return extra ? `<span class="nx-brand">${logo}${extra}</span>` : logo;
 };
 
 (function () {
   const S = window.SITE;
   const page = document.body.dataset.page || '';
+  // pages with their own header (dashboard, exam, admin) place the logo with <span data-nx-logo="href">
+  document.querySelectorAll('[data-nx-logo]').forEach((el) => { el.outerHTML = window.nxLogo(el.dataset.nxLogo || 'index.html', el.dataset.nxExtra ? `<span class="nx-tag">${el.dataset.nxExtra}</span>` : ''); });
   const NAV = [
     ['index.html', 'Home', 'home'],
     ['about.html', 'About Us', 'about'],
@@ -22,7 +42,7 @@ window.SITE = {
     header.className = 'topbar';
     header.innerHTML = `
       <div class="container nav-wrap">
-        <a class="logo" href="index.html"><span class="logo-mark">★</span><span>${S.brand}<small>${S.tagline}</small></span></a>
+        ${window.nxLogo('index.html')}
         <nav class="site-nav" id="siteNav" aria-label="Main">
           ${NAV.map(([href, label, key]) => `<a href="${href}" class="${page === key ? 'active' : ''}">${label}</a>`).join('')}
           <div class="nav-cta">
@@ -46,8 +66,8 @@ window.SITE = {
     footer.innerHTML = `
       <div class="container footer-grid">
         <div>
-          <a class="logo" href="index.html"><span class="logo-mark">★</span><span>${S.brand}<small>${S.tagline}</small></span></a>
-          <p class="muted small" style="margin-top:12px;max-width:340px">${S.programme} — self-discovery, career exploration, higher education awareness and skill development.</p>
+          ${window.nxLogo('index.html')}
+          <p class="muted small" style="margin-top:14px;max-width:340px">${S.programme} — self-discovery, career exploration, higher education awareness and skill development.</p>
         </div>
         <div>
           <h4>Explore</h4>

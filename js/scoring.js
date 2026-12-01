@@ -1,6 +1,6 @@
 (function () {
 var module = { exports: {} };
-var require = function () { return window.AGAMQuestions; };
+var require = function () { return window.NxpathQuestions; };
 'use strict';
 // Scoring follows "ASSESSMENT LED PROGRAMME-admin ques.docx" §9–10, "How to Interpret Assessment Results.docx"
 // and the scoring/results sections of "GRADE 11 & 12.docx". Works for every questionnaire in questions.js.
@@ -98,5 +98,5 @@ function score(qnKey, answers) {
 
 module.exports = { score, BANDS };
 
-window.AGAMScoring = module.exports;
+window.NxpathScoring = module.exports;
 })();

@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>[Prototype] Login — AGAM Career Navigator</title>
+  <title>[Prototype] Login — Nxpath Career Navigator</title>
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/polish.css">
 </head>
 <body data-page="login">
   <header id="site-header"></header>
@@ -19,10 +20,10 @@
       <div class="auth-shell narrow">
         <div class="card card-pad" id="auth">
           <form id="loginForm" novalidate>
-            <h3 style="font-size:1.6rem">Student login</h3>
+            <h3 style="font-size:1.6rem">Student Login</h3>
             <p class="muted small">Log in with the User ID you received at registration and your password.</p>
             <div class="form-error hidden"></div>
-            <div class="field"><label>User ID</label><input class="input" name="id" placeholder="e.g. AGM2612345" autocapitalize="characters" autocomplete="username" style="text-transform:uppercase;letter-spacing:.06em;font-weight:700" required></div>
+            <div class="field"><label>User ID</label><input class="input" name="id" placeholder="e.g. NXP2612345" autocapitalize="characters" autocomplete="username" style="text-transform:uppercase;letter-spacing:.06em;font-weight:700" required></div>
             <div class="field"><label>Password</label>
               <div class="pw-wrap"><input class="input" type="password" name="password" autocomplete="current-password" required><button type="button" class="pw-toggle">Show</button></div>
             </div>
@@ -43,6 +44,7 @@
   <script src="js/mock-api.js"></script>
   <script src="js/common.js"></script>
   <script src="js/layout.js"></script>
+  <script src="js/motion.js"></script>
   <script src="js/login.js"></script>
 </body>
 </html>

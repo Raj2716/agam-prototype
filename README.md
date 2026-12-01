@@ -1,6 +1,6 @@
-# AGAM Career Navigator: Prototype
+# Nxpath Career Navigator: Prototype
 
-A clickable prototype of the AGAM Career Navigator website and student assessment portal. It runs entirely in the browser on **dummy sample data**: 40 fictional students, not real people.
+A clickable prototype of the Nxpath Career Navigator website and student assessment portal. It runs entirely in the browser on **dummy sample data**: 40 fictional students, not real people.
 
 - **Website:** Home, About Us, Why Creative Career Assessment, Our Services and Contact (enquiry form).
 - **Students:**

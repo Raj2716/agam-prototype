@@ -9,7 +9,7 @@
   if (!BOARDS[board]) { $('#boardStep').classList.remove('hidden'); return; }
 
   const B = BOARDS[board];
-  document.title = `${B.name} Registration — AGAM Career Navigator`;
+  document.title = `${B.name} Registration — Nxpath Career Navigator`;
   $('#formStep').classList.remove('hidden');
   $('#boardPill').textContent = `${B.icon} ${B.name}`;
   $('#formTitle').textContent = `${B.name} — create your profile`;
@@ -52,7 +52,7 @@
       <h2>${r.existing ? 'You are already registered!' : 'Registration successful!'}</h2>
       <p class="muted">${r.existing ? 'We found your earlier registration. Log in with this User ID and the password you created then.' : 'Please write down your User ID. You need it with your password to log in.'}</p>
       <div class="id-card">
-        <div class="lbl">AGAM Career Navigator · User ID</div>
+        <div class="lbl">Nxpath Career Navigator · User ID</div>
         <div class="idno">${esc(r.id)}</div>
         <div class="nm">${esc(r.name)} · ${esc(B.name)}</div>
       </div>
