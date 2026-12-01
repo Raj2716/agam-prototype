@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/polish.css">
 </head>
 <body data-page="register">
   <header id="site-header"></header>
@@ -19,15 +20,15 @@
     <section class="container hidden" id="boardStep">
       <div class="section-head center">
         <span class="kicker">Student registration</span>
-        <h1 style="font-size:clamp(1.8rem,4vw,2.6rem)">Which board are you studying in?</h1>
+        <h1 style="font-size:clamp(1.8rem,4vw,2.6rem)">Which Board Are You Studying In?</h1>
         <p>Each board has its own questionnaire. Choose yours to continue.</p>
       </div>
       <div class="boards" style="max-width:980px;margin:0 auto">
-        <a class="board-card" href="register.html?board=state"><span class="ic">🏫</span><h3>State Board</h3><p>For students studying under the State Board syllabus.</p><span class="go">Continue →</span></a>
-        <a class="board-card" href="register.html?board=cbse"><span class="ic o">📘</span><h3>CBSE</h3><p>For students of schools affiliated to the Central Board of Secondary Education.</p><span class="go">Continue →</span></a>
-        <a class="board-card" href="register.html?board=intl"><span class="ic g">🌐</span><h3>International Curriculum</h3><p>For Cambridge IGCSE and IB MYP students.</p><span class="go">Continue →</span></a>
+        <a class="board-card" href="register.html?board=state"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V10l7-5 7 5v11"/><path d="M10 21v-5h4v5"/><path d="M12 10h.01"/></svg></span><h3>State Board</h3><p>For students studying under the State Board syllabus.</p><span class="go">Continue →</span></a>
+        <a class="board-card" href="register.html?board=cbse"><span class="ic o"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><h3>CBSE</h3><p>For students of schools affiliated to the Central Board of Secondary Education.</p><span class="go">Continue →</span></a>
+        <a class="board-card" href="register.html?board=intl"><span class="ic g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span><h3>International Curriculum</h3><p>For Cambridge IGCSE and IB MYP students.</p><span class="go">Continue →</span></a>
       </div>
-      <div class="note" style="max-width:980px;margin:18px auto 0"><span>ℹ</span><span><b>Class 11 or 12?</b> Choose your board — you'll take the Grade 11 &amp; 12 assessment automatically.</span></div>
+      <div class="note" style="max-width:980px;margin:18px auto 0"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span><span><b>Class 11 or 12?</b> Choose your board — you'll take the Grade 11 &amp; 12 assessment automatically.</span></div>
       <p class="small muted" style="text-align:center;margin-top:22px">Already registered? <a href="login.html">Log in with your User ID</a></p>
     </section>
 
@@ -37,7 +38,7 @@
         <a href="register.html" class="small" style="font-weight:700">← Change board</a>
         <div class="card card-pad" style="margin-top:12px">
           <span class="board-pill" id="boardPill"></span>
-          <h1 style="font-size:1.6rem;margin-top:12px" id="formTitle">Create your profile</h1>
+          <h1 style="font-size:1.6rem;margin-top:12px" id="formTitle">Create Your Profile</h1>
           <p class="muted small" id="formSub">All fields are required.</p>
           <form id="signupForm" novalidate autocomplete="off">
             <div class="form-error hidden"></div>
@@ -51,7 +52,7 @@
                 </select>
               </div>
             </div>
-            <div class="note hidden" id="seniorNote" style="margin:-4px 0 14px"><span>ℹ</span><span>Classes 11 and 12 take the <b>Grade 11 &amp; 12 assessment</b>.</span></div>
+            <div class="note hidden" id="seniorNote" style="margin:-4px 0 14px"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span><span>Classes 11 and 12 take the <b>Grade 11 &amp; 12 assessment</b>.</span></div>
             <div class="field"><label>School name <span class="req">*</span></label><input class="input" name="school" maxlength="150" placeholder="Your school's full name" required></div>
             <div class="grid-2">
               <div class="field"><label>District <span class="req">*</span></label><input class="input" name="district" list="districts" maxlength="60" placeholder="Start typing…" required></div>
@@ -92,6 +93,8 @@
   <script src="js/mock-api.js"></script>
   <script src="js/common.js"></script>
   <script src="js/layout.js"></script>
+  <script src="js/motion.js"></script>
+  <script src="js/combo.js"></script>
   <script src="js/register.js"></script>
 </body>
 </html>
