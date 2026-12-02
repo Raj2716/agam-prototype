@@ -29,10 +29,10 @@
   function openFind() {
     const m = modal(`
       <h2>Find your User ID</h2>
-      <p class="muted">Enter the mobile number and date of birth used at registration.</p>
+      <p class="muted">Enter the parent's mobile number and the student's date of birth used at registration.</p>
       <form id="findForm" novalidate>
         <div class="form-error hidden"></div>
-        <div class="field"><label>Mobile number</label><div class="input-group"><span class="prefix">+91</span><input class="input" name="mobile" inputmode="numeric" maxlength="10"></div></div>
+        <div class="field"><label>Parent's mobile number</label><div class="input-group"><span class="prefix">+91</span><input class="input" name="mobile" inputmode="numeric" maxlength="10"></div></div>
         <div class="field"><label>Date of birth</label><input class="input" type="date" name="dob" max="${today}"></div>
         <div id="found"></div>
         <div class="grid-2" style="gap:10px"><button type="button" class="btn btn-ghost" data-close>Close</button><button class="btn btn-primary">Find my ID</button></div>

@@ -57,6 +57,7 @@ p { margin: 0 0 1em; }
 .nx-icon { width: 1.25em; height: 1.25em; flex: none; display: block; }
 .nx-word { font-family: 'Poppins', var(--font); letter-spacing: -.035em; color: var(--nx-ink); white-space: nowrap; }
 .nx-word b { font-weight: 700; }
+.nx-word b i { font-style: normal; color: #FF7A45; }
 .nx-word span { font-weight: 300; }
 .nx-brand { display: inline-flex; align-items: center; }
 .nx-tag { margin-left: 12px; align-self: center; font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--brand); background: var(--brand-soft); padding: 4px 9px; border-radius: 99px; }

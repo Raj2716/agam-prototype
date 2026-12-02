@@ -20,7 +20,7 @@
     <div class="muted small" style="margin-bottom:14px">User ID <b style="color:var(--brand);letter-spacing:.05em">${esc(p.id)}</b></div>
     <div class="profile-rows">
     ${row('Board', p.boardName)}${row('Grade', p.grade)}${row('School', p.school)}${row('District', p.district)}
-    ${row('Date of birth', fmtDate(p.dob))}${row('Mobile', p.mobile)}${row('Parent', p.parentName)}
+    ${row('Date of birth', fmtDate(p.dob))}${row('Parent', p.parentName)}${row("Parent's mobile", p.mobile)}${row("Parent's email", p.email || '—')}
     ${row('Assessment', p.questionnaireTitle)}
     ${row('Status', statusBadge, true)}
     </div>`;

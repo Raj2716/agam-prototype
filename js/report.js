@@ -92,17 +92,17 @@ function renderReport(r, opts = {}) {
       </section>
     </div>
 
-    <div class="two-col">
+    <div class="${opts.admin ? 'two-col' : ''}">
       <section class="card card-pad">
         <div class="section-title"><h3>What matters most to you</h3><span class="muted small">Values</span></div>
         <div class="values-list">${(r.topValues.length ? r.topValues : r.values.slice().sort((a, b) => b.rating - a.rating).slice(0, 3))
           .map((v) => `<span class="value-tag">${esc(v.label)}</span>`).join('')}</div>
         <p class="small muted" style="margin:14px 0 0">Values show what is important to you — not what you are capable of.</p>
       </section>
-      <section class="card card-pad">
-        <div class="section-title"><h3>Recommended next steps</h3></div>
+      ${opts.admin && r.nextSteps ? `<section class="card card-pad">
+        <div class="section-title"><h3>Recommended next steps</h3><span class="badge brand">Admin only</span></div>
         <ul class="next-steps">${r.nextSteps.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>
-      </section>
+      </section>` : ''}
     </div>
 
     ${info.length || refl.length ? `

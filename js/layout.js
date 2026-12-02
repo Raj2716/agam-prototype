@@ -21,7 +21,7 @@ const nxIcon = () => {
 };
 window.nxLogo = function (href = 'index.html', extra = '') {
   const open = href === 'none' ? '<span class="nx-logo" role="img" aria-label="Nxpath">' : `<a class="nx-logo" href="${href}" aria-label="Nxpath — home">`;
-  const logo = `${open}${nxIcon()}<span class="nx-word" aria-hidden="true"><b>Nx</b><span>path</span></span>${href === 'none' ? '</span>' : '</a>'}`;
+  const logo = `${open}${nxIcon()}<span class="nx-word" aria-hidden="true"><b>N<i>x</i></b><span>path</span></span>${href === 'none' ? '</span>' : '</a>'}`;
   return extra ? `<span class="nx-brand">${logo}${extra}</span>` : logo;
 };
 
@@ -67,7 +67,7 @@ window.nxLogo = function (href = 'index.html', extra = '') {
       <div class="container footer-grid">
         <div>
           ${window.nxLogo('index.html')}
-          <p class="muted small" style="margin-top:14px;max-width:340px">${S.programme} — self-discovery, career exploration, higher education awareness and skill development.</p>
+          <p class="muted small" style="margin-top:14px;max-width:340px">${S.programme} — self-discovery, career exploration and higher education awareness.</p>
         </div>
         <div>
           <h4>Explore</h4>
@@ -75,7 +75,7 @@ window.nxLogo = function (href = 'index.html', extra = '') {
         </div>
         <div>
           <h4>Students</h4>
-          <a href="register.html">Register</a><a href="login.html">Login</a><a href="login.html#find">Find my User ID</a><a href="admin.html">Admin login</a>
+          <a href="register.html">Register</a><a href="login.html">Login</a><a href="login.html#find">Find my User ID</a>
         </div>
       </div>
       <div class="container footer-base small muted">© ${new Date().getFullYear()} ${S.brand} ${S.tagline}. Assessment findings support self-awareness and career exploration; they complement academic performance and counselling.</div>`;

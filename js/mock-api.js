@@ -47,7 +47,7 @@
   const missingRequired = (k, a) => QUESTIONNAIRES[k].questions.filter((x) => !x.optional && a[x.id] === undefined).length;
   const profile = (s) => {
     const k = questionnaireKeyFor(s.board, s.grade);
-    return { id: s.id, name: s.name, dob: s.dob, grade: s.grade, school: s.school, district: s.district, mobile: s.mobile, parentName: s.parentName, createdAt: s.createdAt,
+    return { id: s.id, name: s.name, dob: s.dob, grade: s.grade, school: s.school, district: s.district, mobile: s.mobile, email: s.email || '', parentName: s.parentName, createdAt: s.createdAt,
       board: s.board, boardName: (BOARDS[s.board] || BOARDS.state).name, questionnaire: k, questionnaireTitle: QUESTIONNAIRES[k].title };
   };
   const paymentOf = (a) => ({ required: true, fee: PAYMENT.fee, status: a ? a.paymentStatus : 'unpaid', method: a?.paymentMethod || null, ref: a?.paymentRef || null, paidAt: a?.paidAt || null });
@@ -58,7 +58,7 @@
     return {
       status: a.status, questionnaire: a.questionnaire, violations: a.violations, maxViolations: MAX_VIOLATIONS, startedAt: a.startedAt, submittedAt: a.submittedAt,
       autoSubmitted: !!a.autoSubmitted, deadline: null, serverNow: Date.now(),
-      answers: a.status === 'in_progress' ? { ...a.answers } : undefined, result: a.result && unlocked ? a.result : undefined, locked: !!a.result && !unlocked, payment,
+      answers: a.status === 'in_progress' ? { ...a.answers } : undefined, result: a.result && unlocked ? (admin ? a.result : (({ nextSteps, ...rest }) => rest)(a.result)) : undefined, locked: !!a.result && !unlocked, payment,
     };
   }
   function me(db) { const s = db.students.find((x) => x.id === ls(SID_KEY)); if (!s) fail(401, 'Please log in again.'); return s; }
@@ -70,7 +70,7 @@
 
     'POST /api/signup': async (db, b) => {
       const f = { board: clean(b.board, 10), name: titleCase(clean(b.name, 80)), dob: clean(b.dob, 10), grade: clean(b.grade, 10), school: clean(b.school, 150),
-        district: titleCase(clean(b.district, 60)), mobile: normMobile(b.mobile), parentName: titleCase(clean(b.parentName, 80)), password: String(b.password || '') };
+        district: titleCase(clean(b.district, 60)), mobile: normMobile(b.mobile), email: clean(b.email, 120).toLowerCase(), parentName: titleCase(clean(b.parentName, 80)), password: String(b.password || '') };
       if (!BOARDS[f.board]) fail(400, 'Please choose your board.');
       if (f.name.length < 2) fail(400, "Please enter the student's full name.");
       if (!/^\d{4}-\d{2}-\d{2}$/.test(f.dob) || isNaN(Date.parse(f.dob))) fail(400, 'Please enter a valid date of birth.');
@@ -79,7 +79,8 @@
       if (!/^(6|7|8|9|10|11|12)$/.test(f.grade)) fail(400, 'Please select the grade.');
       if (f.school.length < 2) fail(400, 'Please enter the school name.');
       if (f.district.length < 2) fail(400, 'Please enter the district.');
-      if (!/^[6-9]\d{9}$/.test(f.mobile)) fail(400, 'Please enter a valid 10-digit mobile number.');
+      if (!/^[6-9]\d{9}$/.test(f.mobile)) fail(400, "Please enter a valid 10-digit parent's mobile number.");
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email)) fail(400, "Please enter a valid parent's email address.");
       if (f.parentName.length < 2) fail(400, "Please enter the parent's name.");
       if (f.password.length < 6) fail(400, 'Password must be at least 6 characters.');
       const dupe = db.students.find((s) => s.name.toLowerCase() === f.name.toLowerCase() && s.dob === f.dob && s.mobile === f.mobile);
@@ -217,7 +218,7 @@
     const db = store.get();
     const esc = (v) => { const s = v == null ? '' : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
     const L = 'ABCDE';
-    const head = ['ID', 'Name', 'DOB', 'Grade', 'Board', 'Questionnaire', 'School', 'District', 'Mobile', 'Parent', 'Registered', 'Status', 'Submitted', 'Auto-submitted', 'Tab violations',
+    const head = ['ID', 'Name', 'DOB', 'Grade', 'Board', 'Questionnaire', 'School', 'District', 'Mobile', 'Email', 'Parent', 'Registered', 'Status', 'Submitted', 'Auto-submitted', 'Tab violations',
       'Payment', 'Payment ref', 'Total /100', 'Interests', 'Personality', 'Attitude', 'Aptitude', 'Values', 'Numerical', 'Verbal', 'Logical', 'Applied', 'Stream 1', 'Stream 2', 'Top interests',
       ...Array.from({ length: 100 }, (_, i) => 'Q' + (i + 1))];
     const lines = [head.join(',')];
@@ -226,7 +227,7 @@
       const k = a ? a.questionnaire : questionnaireKeyFor(s.board, s.grade);
       const d = r ? Object.fromEntries(r.dimensions.map((x) => [x.key, `${x.score}/${x.max}`])) : {};
       const ap = r ? Object.fromEntries(r.aptitudeAreas.map((x) => [x.key, `${x.score}/${x.max}`])) : {};
-      lines.push([s.id, s.name, s.dob, s.grade, (BOARDS[s.board] || BOARDS.state).name, QUESTIONNAIRES[k].title, s.school, s.district, s.mobile, s.parentName, s.createdAt,
+      lines.push([s.id, s.name, s.dob, s.grade, (BOARDS[s.board] || BOARDS.state).name, QUESTIONNAIRES[k].title, s.school, s.district, s.mobile, s.email, s.parentName, s.createdAt,
         a ? a.status : 'not_started', a?.submittedAt, a?.autoSubmitted ? 'yes' : '', a ? a.violations : 0, a && a.status === 'submitted' ? a.paymentStatus : '', a?.paymentRef,
         r?.total, d.interests, d.personality, d.attitude, d.aptitude, d.values, ap.numerical, ap.verbal, ap.logical, ap.applied,
         r?.recommendedStreams[0], r?.recommendedStreams[1], r?.topInterests.map((t) => t.name).join('; '),

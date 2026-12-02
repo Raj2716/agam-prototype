@@ -31,7 +31,9 @@
     let bad = null;
     for (const el of f.querySelectorAll('[required]')) { const empty = !el.value.trim(); el.classList.toggle('invalid', empty); if (empty && !bad) bad = el; }
     if (bad) { showErr('Please fill in all the fields.'); bad.focus(); return; }
-    if (!/^[6-9]\d{9}$/.test(data.mobile)) { f.mobile.classList.add('invalid'); showErr('Please enter a valid 10-digit mobile number.'); f.mobile.focus(); return; }
+    if (!/^[6-9]\d{9}$/.test(data.mobile)) { f.mobile.classList.add('invalid'); showErr("Please enter a valid 10-digit parent's mobile number."); f.mobile.focus(); return; }
+    data.email = data.email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email)) { f.email.classList.add('invalid'); showErr("Please enter a valid parent's email address."); f.email.focus(); return; }
     if (data.password.length < 6) { f.password.classList.add('invalid'); showErr('Password must be at least 6 characters.'); f.password.focus(); return; }
     if (data.password !== data.password2) { f.password2.classList.add('invalid'); showErr('The two passwords do not match.'); f.password2.focus(); return; }
     delete data.password2;

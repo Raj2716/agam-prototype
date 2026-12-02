@@ -163,7 +163,7 @@
               ${kv('Board', p.boardName)}${kv('Assessment', d.questionnaireTitle)}${kv('Grade', p.grade)}${kv('School', p.school)}${kv('District', p.district)}
             </div>
             <div>
-              ${kv('Date of birth', fmtDate(p.dob))}${kv('Mobile', p.mobile)}${kv('Parent', p.parentName)}${kv('Registered', fmtDateTime(p.createdAt))}
+              ${kv('Date of birth', fmtDate(p.dob))}${kv('Parent', p.parentName)}${kv("Parent's mobile", p.mobile)}${kv("Parent's email", p.email || '—')}${kv('Registered', fmtDateTime(p.createdAt))}
               ${kv('Status', (STATUS[a.status] || '') + (a.autoSubmitted ? ' <span class="badge bad">Auto-submitted</span>' : ''), true)}
             </div>
           </div>
@@ -178,7 +178,7 @@
               ${pay.status !== 'paid' ? '<button class="btn btn-primary btn-sm" id="markPaid">Mark as paid</button>' : '<button class="btn btn-outline btn-sm" id="markUnpaid">Mark as unpaid</button>'}
             </span></div>` : ''}
         </section>
-        ${a.result ? renderReport(a.result, { name: p.name.split(' ')[0] }) : '<div class="card card-pad muted">This student has not submitted the assessment yet.</div>'}
+        ${a.result ? renderReport(a.result, { name: p.name.split(' ')[0], admin: true }) : '<div class="card card-pad muted">This student has not submitted the assessment yet.</div>'}
         <section class="card">
           <div class="section-title" style="padding:20px 20px 0"><h3>All responses</h3><span class="muted small">${answeredCount} / ${d.responses.length} answered</span></div>
           <div class="table-wrap" style="max-height:none"><table class="data resp-table"><tbody>${respRows}</tbody></table></div>
