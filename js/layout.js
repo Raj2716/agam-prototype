@@ -7,16 +7,15 @@ window.SITE = {
   programme: 'Creative Assessment Led Programme (CALP)',
 };
 
-// The Nxpath logo: the Horizon road symbol (a road running to a rising sun) + "Nx" bold / "path" light in Poppins.
+// The Nxpath logo: the Horizon road symbol (a road running to a full sun on a turquoise sky) + "Nx" bold / "path" light in Poppins.
 // Colours and sizes come from CSS (.nx-logo in style.css).
 let nxLogoCount = 0;
 const nxIcon = () => {
   const id = 'nxclip' + (++nxLogoCount);
   return `<svg class="nx-icon" viewBox="0 0 64 64" aria-hidden="true">
-    <clipPath id="${id}"><rect width="64" height="64" rx="16"/></clipPath>
-    <rect width="64" height="64" rx="16" fill="#4F3DF0"/>
-    <g clip-path="url(#${id})"><circle cx="32" cy="27" r="9" fill="#FF7A45"/><rect x="0" y="27" width="64" height="37" fill="#3324C9"/>
-    <path d="M29.6 27 H34.4 L50 64 H14 Z" fill="#fff"/><path d="M31.4 33 h1.2 l.5 5 h-2.2z M30.9 42 h2.2 l.8 8 h-3.8z M30.2 55 h3.6 l1 9 h-5.6z" fill="#FF7A45"/></g>
+    <defs><clipPath id="${id}c"><rect width="64" height="64" rx="16"/></clipPath><linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FEFFF"/><stop offset="1" stop-color="#1CCBE8"/></linearGradient><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#08B6D1"/><stop offset="1" stop-color="#0095B3"/></linearGradient></defs>
+    <g clip-path="url(#${id}c)"><rect width="64" height="64" fill="url(#${id}s)"/><circle cx="32" cy="25" r="11" fill="#FFD60A"/><rect x="0" y="33" width="64" height="31" fill="url(#${id}g)"/>
+    <path d="M29.8 33 H34.2 L50 64 H14 Z" fill="#fff"/><path d="M31.3 37.5 h1.4 l.5 5 h-2.4z M30.8 46 h2.4 l.8 7 h-4z M30.1 57 h3.8 l.9 7 h-5.6z" fill="#34B814"/></g>
   </svg>`;
 };
 window.nxLogo = function (href = 'index.html', extra = '') {
@@ -67,7 +66,7 @@ window.nxLogo = function (href = 'index.html', extra = '') {
       <div class="container footer-grid">
         <div>
           ${window.nxLogo('index.html')}
-          <p class="muted small" style="margin-top:14px;max-width:340px">${S.programme} — self-discovery, career exploration and higher education awareness.</p>
+          <p class="muted small" style="margin-top:14px;max-width:340px">${S.programme} — Self-Discovery, Career Exploration And Higher Education Awareness.</p>
         </div>
         <div>
           <h4>Explore</h4>

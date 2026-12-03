@@ -3,29 +3,29 @@
   <desc id="d">A student at the start of a winding path, looking through a telescope towards a compass and different futures: science, business, arts and ideas.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#f3f0ff"/><stop offset=".55" stop-color="#f8f5ff"/><stop offset="1" stop-color="#fff1e8"/>
+      <stop offset="0" stop-color="#e9f8fb"/><stop offset=".55" stop-color="#f2fafc"/><stop offset="1" stop-color="#fff7df"/>
     </linearGradient>
     <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#4f3df0"/>
+      <stop offset="0" stop-color="#14b8a6"/><stop offset="1" stop-color="#0891b2"/>
     </linearGradient>
     <linearGradient id="sun" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#ffb26b"/><stop offset="1" stop-color="#ff7a45"/>
+      <stop offset="0" stop-color="#ffd15c"/><stop offset="1" stop-color="#f5a700"/>
     </linearGradient>
     <linearGradient id="hill1" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#dcd5ff"/><stop offset="1" stop-color="#cfc6ff"/>
+      <stop offset="0" stop-color="#c4eef5"/><stop offset="1" stop-color="#b4e8f1"/>
     </linearGradient>
     <linearGradient id="hill2" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#c4b8ff"/><stop offset="1" stop-color="#b3a5fb"/>
+      <stop offset="0" stop-color="#9ae3ee"/><stop offset="1" stop-color="#8fdbe8"/>
     </linearGradient>
     <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
-      <feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#2a1fa8" flood-opacity=".18"/>
+      <feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#0b5f75" flood-opacity=".18"/>
     </filter>
   </defs>
 
   <!-- backdrop -->
   <rect width="520" height="470" rx="30" fill="url(#bg)"/>
   <circle cx="448" cy="72" r="42" fill="url(#sun)" opacity=".9"/>
-  <circle cx="448" cy="72" r="64" fill="#ff7a45" opacity=".08"/>
+  <circle cx="448" cy="72" r="64" fill="#f5a700" opacity=".08"/>
   <g fill="#fff" opacity=".9">
     <ellipse cx="110" cy="78" rx="44" ry="13"/><ellipse cx="140" cy="70" rx="28" ry="15"/>
     <ellipse cx="300" cy="46" rx="36" ry="11"/><ellipse cx="324" cy="40" rx="22" ry="12"/>
@@ -41,10 +41,10 @@
     <path d="M262 262 C 258 220 200 200 150 176" stroke="#fff" stroke-width="20"/>
     <path d="M262 262 C 300 228 340 214 372 196" stroke="#fff" stroke-width="20"/>
     <path d="M262 262 C 330 270 400 286 452 300" stroke="#fff" stroke-width="20"/>
-    <path d="M60 468 C 120 420 200 410 240 372 S 270 300 262 262" stroke="#c9bfff" stroke-width="3" stroke-dasharray="2 12"/>
-    <path d="M262 262 C 258 220 200 200 150 176" stroke="#c9bfff" stroke-width="3" stroke-dasharray="2 12"/>
-    <path d="M262 262 C 300 228 340 214 372 196" stroke="#c9bfff" stroke-width="3" stroke-dasharray="2 12"/>
-    <path d="M262 262 C 330 270 400 286 452 300" stroke="#c9bfff" stroke-width="3" stroke-dasharray="2 12"/>
+    <path d="M60 468 C 120 420 200 410 240 372 S 270 300 262 262" stroke="#a5e9f3" stroke-width="3" stroke-dasharray="2 12"/>
+    <path d="M262 262 C 258 220 200 200 150 176" stroke="#a5e9f3" stroke-width="3" stroke-dasharray="2 12"/>
+    <path d="M262 262 C 300 228 340 214 372 196" stroke="#a5e9f3" stroke-width="3" stroke-dasharray="2 12"/>
+    <path d="M262 262 C 330 270 400 286 452 300" stroke="#a5e9f3" stroke-width="3" stroke-dasharray="2 12"/>
   </g>
 
   <!-- destination: science (flask) -->
@@ -69,9 +69,9 @@
   <!-- destination: business (briefcase) -->
   <g transform="translate(460 302)" filter="url(#soft)">
     <circle r="34" fill="#fff"/>
-    <circle r="34" fill="none" stroke="#ff7a45" stroke-width="4"/>
-    <rect x="-16" y="-8" width="32" height="22" rx="4" fill="#ff7a45"/>
-    <path d="M-6 -8 v-4 a3 3 0 0 1 3 -3 h6 a3 3 0 0 1 3 3 v4" fill="none" stroke="#ff7a45" stroke-width="3.2"/>
+    <circle r="34" fill="none" stroke="#f5a700" stroke-width="4"/>
+    <rect x="-16" y="-8" width="32" height="22" rx="4" fill="#f5a700"/>
+    <path d="M-6 -8 v-4 a3 3 0 0 1 3 -3 h6 a3 3 0 0 1 3 3 v4" fill="none" stroke="#f5a700" stroke-width="3.2"/>
     <rect x="-16" y="0" width="32" height="3" fill="#fff" opacity=".5"/>
     <rect x="-3" y="-1" width="6" height="5" rx="1" fill="#fff"/>
   </g>
@@ -79,30 +79,30 @@
   <!-- destination: arts (palette) on far left -->
   <g transform="translate(58 250)" filter="url(#soft)">
     <circle r="28" fill="#fff"/>
-    <circle r="28" fill="none" stroke="#8b5cf6" stroke-width="3.5"/>
-    <path d="M0 -15 c-10 0 -17 7 -17 15 s7 15 15 15 c4 0 4 -4 2 -6 c-2 -2 -1 -5 2 -5 h4 c6 0 11 -4 11 -9 c0 -6 -7 -10 -17 -10 z" fill="#8b5cf6"/>
+    <circle r="28" fill="none" stroke="#14b8a6" stroke-width="3.5"/>
+    <path d="M0 -15 c-10 0 -17 7 -17 15 s7 15 15 15 c4 0 4 -4 2 -6 c-2 -2 -1 -5 2 -5 h4 c6 0 11 -4 11 -9 c0 -6 -7 -10 -17 -10 z" fill="#14b8a6"/>
     <circle cx="-8" cy="-2" r="2.6" fill="#ffd166"/><circle cx="-3" cy="-9" r="2.6" fill="#ef6170"/><circle cx="5" cy="-8" r="2.6" fill="#2bb3b8"/>
   </g>
   <path d="M86 254 C 140 262 200 270 250 268" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" opacity=".9"/>
-  <path d="M86 254 C 140 262 200 270 250 268" fill="none" stroke="#c9bfff" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round"/>
+  <path d="M86 254 C 140 262 200 270 250 268" fill="none" stroke="#a5e9f3" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round"/>
 
   <!-- compass at the crossroads -->
   <g transform="translate(262 262)" filter="url(#soft)">
     <circle r="36" fill="#fff"/>
     <circle r="36" fill="none" stroke="url(#sky)" stroke-width="5"/>
-    <circle r="27" fill="none" stroke="#ece8ff" stroke-width="2"/>
-    <g fill="#4f3df0"><circle cx="0" cy="-30" r="2"/><circle cx="30" cy="0" r="2"/><circle cx="0" cy="30" r="2"/><circle cx="-30" cy="0" r="2"/></g>
+    <circle r="27" fill="none" stroke="#e2f5f8" stroke-width="2"/>
+    <g fill="#0891b2"><circle cx="0" cy="-30" r="2"/><circle cx="30" cy="0" r="2"/><circle cx="0" cy="30" r="2"/><circle cx="-30" cy="0" r="2"/></g>
     <g transform="rotate(40)">
-      <path d="M0 -24 L7 0 L0 4 L-7 0 Z" fill="#ff7a45"/>
-      <path d="M0 24 L7 0 L0 -4 L-7 0 Z" fill="#2a1fa8"/>
+      <path d="M0 -24 L7 0 L0 4 L-7 0 Z" fill="#f5a700"/>
+      <path d="M0 24 L7 0 L0 -4 L-7 0 Z" fill="#0b5f75"/>
     </g>
-    <circle r="4" fill="#fff" stroke="#2a1fa8" stroke-width="2"/>
+    <circle r="4" fill="#fff" stroke="#0b5f75" stroke-width="2"/>
   </g>
 
   <!-- student: a clean silhouette looking ahead through a telescope towards the compass and the paths -->
   <g transform="translate(112 396)">
-    <ellipse cx="2" cy="60" rx="26" ry="5" fill="#2a1fa8" opacity=".14"/>
-    <g fill="#241f5c">
+    <ellipse cx="2" cy="60" rx="26" ry="5" fill="#0b5f75" opacity=".14"/>
+    <g fill="#0b3a47">
       <!-- legs and shoes -->
       <path d="M-9 8 L-1 8 L-3.5 56 L-9.5 56 Z"/>
       <path d="M2 8 L10 8 L10.5 56 L4.5 56 Z"/>
@@ -114,25 +114,25 @@
       <rect x="-2.6" y="-37" width="6" height="9" rx="2"/>
       <circle cx="1.5" cy="-45" r="9"/>
       <!-- back arm, steadying the far end of the telescope -->
-      <path d="M-6 -25 C -2 -36 8 -46 21 -55" fill="none" stroke="#241f5c" stroke-width="6.5" stroke-linecap="round"/>
+      <path d="M-6 -25 C -2 -36 8 -46 21 -55" fill="none" stroke="#0b3a47" stroke-width="6.5" stroke-linecap="round"/>
       <!-- front arm, holding the telescope to the eye -->
-      <path d="M7 -25 C 15 -29 17 -38 13 -47" fill="none" stroke="#241f5c" stroke-width="7" stroke-linecap="round"/>
+      <path d="M7 -25 C 15 -29 17 -38 13 -47" fill="none" stroke="#0b3a47" stroke-width="7" stroke-linecap="round"/>
       <!-- telescope, pointed up the path -->
       <path d="M7.5 -48.5 L 11 -42.5 L 39 -66 L 34.5 -72.5 Z"/>
     </g>
     <!-- accents: backpack and telescope bands in brand orange -->
-    <path d="M-10.5 -26 C -17 -24 -19 -12 -18 2 C -18 6 -15 8 -11.5 8 C -12.5 -4 -12.5 -16 -10.5 -26 Z" fill="#ff7a45"/>
-    <path d="M19.5 -58.5 L 23.5 -52 M 30 -67 L 34 -61" stroke="#ff7a45" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M-10.5 -26 C -17 -24 -19 -12 -18 2 C -18 6 -15 8 -11.5 8 C -12.5 -4 -12.5 -16 -10.5 -26 Z" fill="#f5a700"/>
+    <path d="M19.5 -58.5 L 23.5 -52 M 30 -67 L 34 -61" stroke="#f5a700" stroke-width="2.6" stroke-linecap="round"/>
   </g>
 
   <!-- sparkles -->
-  <g fill="#8b5cf6">
+  <g fill="#14b8a6">
     <path d="M330 120 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z" opacity=".8"/>
     <path d="M196 120 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" opacity=".6"/>
-    <path d="M470 208 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#ff7a45" opacity=".8"/>
+    <path d="M470 208 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#f5a700" opacity=".8"/>
     <path d="M40 330 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#12a36b" opacity=".7"/>
   </g>
-  <g fill="none" stroke="#4f3df0" stroke-width="2" opacity=".35">
+  <g fill="none" stroke="#0891b2" stroke-width="2" opacity=".35">
     <circle cx="224" cy="168" r="4"/><circle cx="420" cy="380" r="5"/><circle cx="350" cy="420" r="3"/>
   </g>
 </svg>

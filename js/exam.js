@@ -10,6 +10,7 @@
     if (att.status === 'submitted') { location.replace('dashboard.html'); return; }
   } catch (e) {
     if (e.status === 401) { location.href = 'login.html'; return; }
+    if (e.status === 403) { location.replace('dashboard.html'); return; } // not paid yet / outside the school's test window
     $('#qCard').innerHTML = `<div class="empty">${esc(e.message)}<br><br><button class="btn btn-primary" onclick="location.reload()">Try again</button></div>`;
     return;
   }
@@ -89,7 +90,7 @@
       const n = qs.filter(isAnswered).length;
       return `<div class="palette-sec"><span>${esc(d.short)}</span><span>${n}/${qs.length}</span></div>
         <div class="palette">${qs.map((q) => `<button class="pq ${typeof q.id === 'number' ? '' : 'x'} ${isAnswered(q) ? 'done' : ''} ${Q[cur].id === q.id ? 'cur' : ''}" data-q="${q.id}">${q.id}</button>`).join('')}</div>`;
-    }).join('') + `<div class="legend"><span><i style="background:#d9d4ff"></i>Answered</span><span><i style="background:var(--surface-2)"></i>Not yet</span></div>`;
+    }).join('') + `<div class="legend"><span><i style="background:#c6f0f6"></i>Answered</span><span><i style="background:var(--surface-2)"></i>Not yet</span></div>`;
     $$('.pq').forEach((b) => b.onclick = () => go(idxOf(b.dataset.q)));
   }
 
@@ -135,7 +136,16 @@
   async function save() {
     if (!dirty || submitting) return;
     dirty = false;
-    try { await api('/api/exam/save', { answers }); $('#saveStat').textContent = 'Saved ✓'; }
+    try {
+      const r = await api('/api/exam/save', { answers });
+      if (r.submitted) { // the time was up and the server has already submitted the test
+        submitting = true; window.removeEventListener('beforeunload', beforeUnload);
+        try { localStorage.removeItem(LS_KEY); } catch {}
+        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+        location.replace('dashboard.html'); return;
+      }
+      $('#saveStat').textContent = 'Saved ✓';
+    }
     catch (e) { dirty = true; $('#saveStat').textContent = 'Offline — will retry'; if (e.status === 401) location.href = 'login.html'; }
   }
   setInterval(save, 4000);
@@ -272,8 +282,8 @@
     const tick = () => {
       const left = att.deadline - (Date.now() + clockSkew);
       if (left <= 0) { t.textContent = '00:00'; if (!submitting) { save(); submit('time'); } return; }
-      const m = Math.floor(left / 60000), s = Math.floor(left / 1000) % 60;
-      t.textContent = `⏱ ${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      const h = Math.floor(left / 3600000), m = Math.floor(left / 60000) % 60, s = Math.floor(left / 1000) % 60;
+      t.textContent = `⏱ ${h ? h + ':' : ''}${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
       t.classList.toggle('low', left < 5 * 60000);
       setTimeout(tick, 1000 - (Date.now() % 1000));
     };

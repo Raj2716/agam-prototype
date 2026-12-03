@@ -38,7 +38,10 @@
     <div class="container">
       <div class="admin-tabs">
         <button class="active" data-tab="students">Students</button>
+        <button data-tab="payments">Payments <span class="tab-count" id="payCount"></span></button>
+        <button data-tab="schools">Schools <span class="tab-count" id="schoolCount"></span></button>
         <button data-tab="enquiries">Enquiries <span id="enqCount"></span></button>
+        <button data-tab="settings">Settings</button>
       </div>
 
       <div id="tabStudents">
@@ -56,6 +59,7 @@
             <select class="input" id="fSchool"><option value="">All schools</option></select>
             <select class="input" id="fDistrict"><option value="">All districts</option></select>
             <select class="input" id="fGrade"><option value="">All grades</option></select>
+            <select class="input" id="fRoute"><option value="">All routes</option><option value="individual">Individual (paid online)</option><option value="school">Through school</option></select>
             <select class="input" id="fStatus">
               <option value="">All statuses</option><option value="submitted">Completed</option><option value="in_progress">In progress</option><option value="not_started">Not started</option>
               <option value="flagged">Flagged (tab switches)</option><option value="pay_pending">Payment to verify</option><option value="pay_unpaid">Payment not made</option>
@@ -74,6 +78,57 @@
         </section>
       </div>
 
+      <div class="hidden" id="tabPayments">
+        <div class="note" style="margin-bottom:16px"><span>₹</span><span>Students pay the test fee by UPI straight to your account and enter the 12-digit transaction ID (UTR). Find the same UTR and amount in your bank / UPI app, then <b>Approve</b> — the student's test unlocks immediately. <b>Reject</b> asks them to check the number again.</span></div>
+        <section class="card">
+          <div class="toolbar">
+            <input class="input search" id="pq" placeholder="Search name, ID, mobile or UTR…">
+            <select class="input" id="pStatus">
+              <option value="pending">To verify</option><option value="rejected">Rejected</option><option value="unpaid">Not paid yet</option><option value="paid">Paid</option><option value="">All individual students</option>
+            </select>
+            <span class="muted small" id="pCount"></span>
+          </div>
+          <div class="table-wrap">
+            <table class="data">
+              <thead><tr><th>Submitted</th><th>Student</th><th>Amount</th><th>UPI transaction ID (UTR)</th><th>Status</th><th style="text-align:right">Action</th></tr></thead>
+              <tbody id="payRows"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <div class="hidden" id="tabSchools">
+        <div class="section-title" style="margin-bottom:14px">
+          <div><h3 style="margin:0">Schools</h3><div class="muted small">Schools pay Nxpath directly. Upload their student sheet to create logins, then share the logins with the school.</div></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-outline btn-sm" id="dlTemplate">⬇ Excel template</button>
+            <button class="btn btn-primary btn-sm" id="addSchool">+ Add school</button>
+          </div>
+        </div>
+        <div id="schoolList"></div>
+      </div>
+
+      <div class="hidden" id="tabSettings">
+        <div class="settings-grid">
+          <form class="card card-pad" id="settingsForm" novalidate>
+            <h3>Test fee &amp; UPI</h3>
+            <p class="muted small">Individual students pay this amount by UPI before their test unlocks. Students registered through a school never pay here.</p>
+            <div class="form-error hidden"></div>
+            <div class="field"><label>Test fee (₹)</label><input class="input" name="fee" inputmode="numeric" maxlength="6"><div class="small muted" style="margin-top:4px">Set 0 to make the test free.</div></div>
+            <div class="field"><label>UPI ID that receives the money</label><input class="input" name="upiId" maxlength="100" placeholder="e.g. nxpath@okaxis or your PhonePe / Paytm Business UPI ID" autocomplete="off"></div>
+            <div class="field"><label>Name shown to students when paying</label><input class="input" name="upiName" maxlength="60"></div>
+            <button class="btn btn-primary" type="submit">Save settings</button>
+          </form>
+          <div class="card card-pad" style="text-align:center">
+            <h3>What students see</h3>
+            <p class="muted small">Scan this with your own phone to test the UPI ID before sharing the website. (Cancel before paying.)</p>
+            <div class="qr" id="settingsQr" style="margin:0 auto"></div>
+            <div class="pay-amount" id="settingsAmt" style="margin-top:12px"></div>
+            <div class="muted small" id="settingsTo"></div>
+          </div>
+        </div>
+      </div>
+
       <section class="card hidden" id="tabEnquiries">
         <div class="table-wrap">
           <table class="data resp-table">
@@ -87,10 +142,14 @@
 
   <script src="js/questions.js"></script>
   <script src="js/scoring.js"></script>
+  <script src="js/access.js"></script>
   <script src="data/demo-data.js"></script>
   <script src="js/mock-api.js"></script>
-  <script src="js/common.js"></script>  <script src="js/layout.js"></script>
+  <script src="js/common.js"></script><script src="js/datepicker.js"></script><script src="js/combo.js"></script>  <script src="js/layout.js"></script>
+  <div id="printArea"></div>
   <script src="js/report.js"></script>
+  <script src="js/vendor/qrcode.js"></script>
+  <script src="js/sheet.js"></script>
   <script src="js/admin.js"></script>
 </body>
 </html>

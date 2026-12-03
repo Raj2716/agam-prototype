@@ -7,7 +7,14 @@
   let uid = 0;
   const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-  document.querySelectorAll('input[list]').forEach((input) => {
+  const DISTRICTS = ['Ariyalur', 'Chengalpattu', 'Chennai', 'Coimbatore', 'Cuddalore', 'Dharmapuri', 'Dindigul', 'Erode', 'Kallakurichi', 'Kancheepuram',
+    'Kanniyakumari', 'Karur', 'Krishnagiri', 'Madurai', 'Mayiladuthurai', 'Nagapattinam', 'Namakkal', 'Nilgiris', 'Perambalur', 'Pudukkottai', 'Ramanathapuram',
+    'Ranipet', 'Salem', 'Sivaganga', 'Tenkasi', 'Thanjavur', 'Theni', 'Thoothukudi', 'Tiruchirappalli', 'Tirunelveli', 'Tirupathur', 'Tiruppur', 'Tiruvallur',
+    'Tiruvannamalai', 'Tiruvarur', 'Vellore', 'Viluppuram', 'Virudhunagar'];
+
+  // Turns every <input list="..."> inside root into the styled dropdown (also used for fields in modals).
+  function enhance(root) {
+  root.querySelectorAll('input[list]').forEach((input) => {
     const dl = document.getElementById(input.getAttribute('list'));
     if (!dl) return;
     const all = Array.from(dl.options).map((o) => o.value || o.textContent).filter(Boolean);
@@ -133,4 +140,7 @@
     });
     document.addEventListener('click', (e) => { if (!wrap.contains(e.target)) close(); });
   });
+  }
+  enhance(document);
+  window.NxCombo = { enhance, DISTRICTS };
 })();
