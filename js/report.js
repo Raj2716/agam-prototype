@@ -99,7 +99,7 @@ function renderReport(r, opts = {}) {
           .map((v) => `<span class="value-tag">${esc(v.label)}</span>`).join('')}</div>
         <p class="small muted" style="margin:14px 0 0">Values show what is important to you — not what you are capable of.</p>
       </section>
-      ${opts.admin && r.nextSteps ? `<section class="card card-pad">
+      ${opts.admin && r.nextSteps ? `<section class="card card-pad admin-only">
         <div class="section-title"><h3>Recommended next steps</h3><span class="badge brand">Admin only</span></div>
         <ul class="next-steps">${r.nextSteps.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>
       </section>` : ''}

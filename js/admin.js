@@ -441,6 +441,28 @@
     finally { busy(btn, false); }
   });
 
+  // ================= Print / PDF of one student =================
+  function printStudent(p, a) {
+    const go = (mode) => {
+      m.close();
+      const title = document.title;
+      document.title = `Nxpath ${mode === 'student' ? 'Result Card' : 'Report'} - ${p.name} - ${p.id}`; // becomes the PDF file name
+      document.body.classList.add('print-student', 'print-' + mode);
+      const done = () => { document.body.classList.remove('print-student', 'print-student-card', 'print-full'); document.title = title; window.removeEventListener('afterprint', done); };
+      window.addEventListener('afterprint', done);
+      setTimeout(() => window.print(), 80);
+    };
+    const m = modal(`
+      <h2>Print or save as PDF</h2>
+      <p class="muted">Choose what to include. In the print window, pick <b>Save as PDF</b> as the printer to download a PDF.</p>
+      <div class="print-choices">
+        <button class="print-choice" data-mode="student-card"><b>Result Card</b><span>What the student and parent see: profile and results. Leaves out the admin-only next steps and the answers.</span></button>
+        <button class="print-choice" data-mode="full"><b>Full admin report</b><span>Everything: profile, payment, tab warnings, results with recommended next steps, and all ${a.status === 'not_started' ? '' : 'their '}answers.</span></button>
+      </div>
+      <button class="btn btn-ghost" data-close style="width:100%;margin-top:10px">Cancel</button>`);
+    $$('.print-choice', m.el).forEach((b) => b.onclick = () => go(b.dataset.mode));
+  }
+
   // ================= Student drawer =================
   async function openStudent(id) {
     const back = document.createElement('div'); back.className = 'drawer-back';
@@ -488,6 +510,7 @@
       <div class="drawer-head">
         <div><div class="muted small" style="font-weight:700">${esc(p.id)} · ${esc(p.boardName)} · ${p.source === 'school' ? 'Through school' : 'Individual'}</div><h3 style="margin:0">${esc(p.name)}</h3></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+          <button class="btn btn-primary btn-sm" id="printBtn">🖨 Print / PDF</button>
           <button class="btn btn-outline btn-sm" id="pwBtn">Reset password</button>
           ${a.status !== 'not_started' ? '<button class="btn btn-outline btn-sm" id="resetBtn">Reset attempt</button>' : ''}
           <button class="btn btn-danger btn-sm" id="delBtn">Delete</button>
@@ -495,6 +518,7 @@
         </div>
       </div>
       <div class="drawer-body">
+        <div class="print-only print-brand"><img src="img/favicon.svg" alt=""><div><b>N<span>x</span>path Career Navigator</b><div class="print-sub">Career Discovery Report · ${esc(p.name)} · User ID ${esc(p.id)} · printed ${new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</div></div></div>
         <section class="card card-pad">
           <div class="two-col" style="gap:0 30px">
             <div>
@@ -505,7 +529,7 @@
               ${kv('Status', (STATUS[a.status] || '') + (a.autoSubmitted ? ' <span class="badge bad">Auto-submitted</span>' : ''), true)}
             </div>
           </div>
-          ${a.status !== 'not_started' ? `<div style="margin-top:14px" class="small">
+          ${a.status !== 'not_started' ? `<div style="margin-top:14px" class="small admin-only">
             <b>Started:</b> ${fmtDateTime(a.startedAt)} &nbsp;·&nbsp; <b>Submitted:</b> ${fmtDateTime(a.submittedAt)} &nbsp;·&nbsp;
             <b>Tab / screen warnings:</b> <span class="badge ${a.violations ? 'bad' : 'ok'}">${a.violations || 0}</span>
             ${(a.violationLog || []).length ? `<div class="muted" style="margin-top:6px">${a.violationLog.map((v) => `${esc(v.type.replace('_', ' '))} at ${new Date(v.at).toLocaleTimeString('en-IN')}`).join(' · ')}</div>` : ''}
@@ -513,13 +537,14 @@
           ${payBox}
         </section>
         ${a.result ? renderReport(a.result, { name: p.name.split(' ')[0], admin: true }) : '<div class="card card-pad muted">This student has not submitted the assessment yet.</div>'}
-        <section class="card">
+        <section class="card resp-section">
           <div class="section-title" style="padding:20px 20px 0"><h3>All responses</h3><span class="muted small">${answeredCount} / ${d.responses.length} answered</span></div>
           <div class="table-wrap" style="max-height:none"><table class="data resp-table"><tbody>${respRows}</tbody></table></div>
         </section>
       </div>`;
     if (a.result) animateReport(dr);
     $('#closeBtn', dr).onclick = close;
+    $('#printBtn', dr).onclick = () => printStudent(p, a);
     const rb = $('#resetBtn', dr);
     if (rb) rb.onclick = () => confirmAction(`Reset ${p.name}'s attempt?`, 'All answers and results for this student will be erased so they can take the assessment again. Their payment stays as it is. This cannot be undone.', 'Reset attempt', async () => {
       await api('/api/admin/reset', { id: p.id }); toast('Attempt reset', 'ok'); close(); load(true);

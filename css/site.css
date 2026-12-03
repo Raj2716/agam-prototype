@@ -421,3 +421,33 @@ tr.row-skip td { color: var(--ink-3); }
 .school-pay > .small { flex: 1; min-width: 200px; color: var(--ink-2); }
 .school-pay .btn { margin-left: auto; }
 .school-pay .badge { background: #fff; }
+
+/* ---------- admin: print one student (Print / PDF in the student drawer) ---------- */
+.print-choices { display: grid; gap: 10px; margin-top: 14px; }
+.print-choice { text-align: left; border: 1.5px solid var(--line); background: var(--surface); border-radius: 14px; padding: 14px 16px; cursor: pointer; font: inherit; color: var(--ink); transition: border-color .15s, background .15s; }
+.print-choice:hover { border-color: var(--brand); background: var(--brand-soft); }
+.print-choice b { display: block; font-size: 1rem; margin-bottom: 3px; }
+.print-choice span { display: block; font-size: .85rem; color: var(--ink-2); line-height: 1.45; }
+@media print {
+  @page { margin: 12mm; }
+  body.print-student > *:not(.drawer) { display: none !important; }
+  body.print-student { background: #fff; }
+  body.print-student .drawer { position: static; width: 100%; overflow: visible; box-shadow: none; animation: none; background: #fff; }
+  body.print-student .drawer-head { position: static; border: 0; padding: 0 0 10px; }
+  body.print-student .drawer-body { padding: 0; gap: 14px; }
+  body.print-student .drawer, body.print-student .drawer * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body.print-student .table-wrap { overflow: visible; max-height: none; }
+  body.print-student-card .admin-only, body.print-student-card .resp-section, body.print-student-card .drawer-body > section:first-of-type .note { display: none !important; }
+  body.print-full .resp-table tr { break-inside: avoid; }
+}
+
+.print-only { display: none; }
+@media print {
+  body.print-student .print-only { display: flex; }
+  body.print-student .drawer-head { display: none; }
+  .print-brand { align-items: center; gap: 12px; padding-bottom: 10px; border-bottom: 2px solid var(--brand); }
+  .print-brand img { width: 40px; height: 40px; }
+  .print-brand b { font-size: 1.25rem; font-weight: 800; }
+  .print-brand b span { color: #F5B700; }
+  .print-sub { font-size: .8rem; color: var(--ink-2); }
+}
