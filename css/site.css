@@ -451,3 +451,21 @@ tr.row-skip td { color: var(--ink-3); }
   .print-brand b span { color: #F5B700; }
   .print-sub { font-size: .8rem; color: var(--ink-2); }
 }
+
+/* student feedback */
+.fb-box { margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--line); }
+.fb-title { font-weight: 800; }
+.fb-stars { color: #f59e0b; font-size: 1.3rem; letter-spacing: 2px; margin: 2px 0 6px; }
+.fb-quote { margin: 0 0 10px; font-style: italic; }
+.fb-rate { display: flex; gap: 6px; }
+.fb-rate label { position: relative; cursor: pointer; font-size: 2rem; line-height: 1; color: var(--line); transition: color .12s, transform .12s; }
+.fb-rate label.on { color: #f59e0b; }
+.fb-rate label:hover { transform: scale(1.12); }
+.fb-rate input, .fb-chip input { position: absolute; opacity: 0; pointer-events: none; }
+.fb-rate label:has(input:focus-visible), .fb-chip:has(input:focus-visible) span { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 6px; }
+.fb-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.fb-chip { position: relative; }
+.fb-chip span { display: inline-block; padding: 8px 16px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--surface); cursor: pointer; font-weight: 700; font-size: .9rem; }
+.fb-chip input:checked + span { border-color: var(--brand); background: var(--brand); color: #fff; }
+.fb-pill { color: #f59e0b; white-space: nowrap; letter-spacing: 1px; }
+@media print { .fb-box { display: none; } }

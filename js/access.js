@@ -84,7 +84,7 @@ function checkSheetRow(cells, now = Date.now()) {
   if (v.name.length < 2) errors.push('student name missing');
   if (!validDate(v.dob)) errors.push('date of birth not valid (use DD-MM-YYYY)');
   else { const age = (now - Date.parse(v.dob)) / (365.25 * 864e5); if (age < 8 || age > 25) errors.push('check the date of birth'); }
-  if (!/^(6|7|8|9|10|11|12)$/.test(v.grade)) errors.push('grade must be 6 to 12');
+  if (!/^(9|10|11|12)$/.test(v.grade)) errors.push('grade must be 9 to 12');
   if (v.parentName.length < 2) errors.push("parent's name missing");
   if (!/^[6-9]\d{9}$/.test(v.mobile)) errors.push("parent's mobile must be 10 digits");
   if (!v.email) errors.push("parent's email missing");

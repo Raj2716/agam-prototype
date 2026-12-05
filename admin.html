@@ -41,6 +41,7 @@
         <button data-tab="payments">Payments <span class="tab-count" id="payCount"></span></button>
         <button data-tab="schools">Schools <span class="tab-count" id="schoolCount"></span></button>
         <button data-tab="enquiries">Enquiries <span id="enqCount"></span></button>
+        <button data-tab="feedback">Feedback <span id="fbCount"></span></button>
         <button data-tab="settings">Settings</button>
       </div>
 
@@ -127,6 +128,24 @@
             <div class="muted small" id="settingsTo"></div>
           </div>
         </div>
+      </div>
+
+      <div class="hidden" id="tabFeedback">
+        <div class="stats fb-stats" id="fbStats"></div>
+        <section class="card">
+          <div class="toolbar" style="padding:16px 20px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+            <select class="input" id="fbFilter" style="max-width:220px">
+              <option value="">All ratings</option><option value="5">5 stars</option><option value="4">4 stars</option><option value="3">3 stars</option><option value="2">2 stars</option><option value="1">1 star</option><option value="comment">With a comment</option>
+            </select>
+            <span class="muted small" id="fbShown"></span>
+          </div>
+          <div class="table-wrap">
+            <table class="data resp-table">
+              <thead><tr><th>Updated</th><th>Student</th><th>School</th><th>Rating</th><th>Questions easy?</th><th>Result Card helpful?</th><th>Comment</th></tr></thead>
+              <tbody id="fbRows"></tbody>
+            </table>
+          </div>
+        </section>
       </div>
 
       <section class="card hidden" id="tabEnquiries">

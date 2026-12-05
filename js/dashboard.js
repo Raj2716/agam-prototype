@@ -33,17 +33,23 @@
     ${school ? row('Registered by', 'Your school') : pay.required ? row('Test fee', pay.status === 'paid' ? `<span class="badge ok">Paid</span>` : `₹${esc(pay.fee)}`, true) : ''}
     ${school && batch ? row('Test window', `${fmtWhen(batch.windowStart)} – ${fmtTime(batch.windowEnd)}`) : ''}
     ${row('Status', statusBadge, true)}
-    </div>`;
+    </div>
+    ${a.status === 'submitted' ? '<div class="fb-box" id="fbBox"></div>' : ''}`;
 
   const main = $('#main');
 
   // ---------- Result Card ----------
   if (a.status === 'submitted' && a.result) {
     $('.dash-grid').classList.add('done');
-    $('#headActions').innerHTML = `<button class="btn btn-outline" onclick="window.print()">⬇ Download / Print Result Card</button>`;
+    $('#headActions').innerHTML = `<button class="btn btn-outline" id="printCard">⬇ Download / Print Result Card</button>`;
+    $('#printCard').onclick = () => window.print(); // the site's security policy blocks inline onclick="…"
     main.innerHTML = renderReport(a.result, { name: p.name.split(' ')[0] });
     animateReport(main);
-    if (sessionStorage.getItem('nxpath_just_submitted')) { sessionStorage.removeItem('nxpath_just_submitted'); toast('Here is your Result Card!', 'ok'); }
+    renderFeedbackBox();
+    if (sessionStorage.getItem('nxpath_just_submitted')) {
+      sessionStorage.removeItem('nxpath_just_submitted'); toast('Here is your Result Card!', 'ok');
+      if (!me.feedback) setTimeout(() => openFeedback(true), 1800); // ask once, right after the test
+    } else if (location.hash === '#feedback') openFeedback(false);
     return;
   }
 
@@ -232,6 +238,56 @@
   function left(ms) { if (ms <= 0) return '0 min'; const h = Math.floor(ms / 36e5), m = Math.ceil((ms % 36e5) / 6e4); return h ? `${h} h ${m} min` : `${m} min`; }
   function fmtWhen(ms) { return ms ? new Date(ms).toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '—'; }
   function fmtTime(ms) { return ms ? new Date(ms).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) : '—'; }
+  // ---------- feedback (after the test) ----------
+  // Function declarations only: the Result Card branch above returns before any const down here is set.
+  function stars(n) { return '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n); }
+  function renderFeedbackBox() {
+    const f = me.feedback, box = $('#fbBox');
+    if (!box) return;
+    box.innerHTML = f
+      ? `<div class="fb-title">Your feedback</div><div class="fb-stars" aria-label="${f.rating} out of 5 stars">${stars(f.rating)}</div>
+         ${f.comment ? `<p class="small muted fb-quote">"${esc(f.comment.length > 140 ? f.comment.slice(0, 140) + '…' : f.comment)}"</p>` : ''}
+         <button class="btn btn-ghost btn-sm" id="fbOpen">Edit feedback</button>`
+      : `<div class="fb-title">How was the assessment?</div><p class="small muted" style="margin:2px 0 10px">Tell us in under a minute. It helps us improve.</p>
+         <button class="btn btn-primary btn-sm" id="fbOpen">Give feedback</button>`;
+    $('#fbOpen').onclick = () => openFeedback(false);
+  }
+  function openFeedback(justFinished) {
+    const f = me.feedback || {};
+    const CLARITY = [['yes', 'Yes'], ['mostly', 'Mostly'], ['no', 'No']];
+    const HELPFUL = [['yes', 'Yes'], ['little', 'A little'], ['no', 'Not really']];
+    const chips =(name, opts, cur) => `<div class="fb-chips" role="radiogroup">${opts.map(([v, t]) =>
+      `<label class="fb-chip"><input type="radio" name="${name}" value="${v}" ${cur === v ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div>`;
+    const m = modal(`
+      <h2>${justFinished ? 'Well done! How was it?' : 'Your feedback'}</h2>
+      <p class="muted">${justFinished ? 'You have finished the assessment. Tell us how it went. It takes under a minute.' : 'Tell us how the assessment went. You can change your answers any time.'}</p>
+      <form id="fbForm" novalidate>
+        <div class="form-error hidden"></div>
+        <div class="field"><label>Overall, how was your assessment experience? <span class="req">*</span></label>
+          <div class="fb-rate" role="radiogroup" aria-label="Rating">${[1, 2, 3, 4, 5].map((n) =>
+            `<label title="${n} star${n > 1 ? 's' : ''}"><input type="radio" name="rating" value="${n}" ${f.rating === n ? 'checked' : ''}><span>★</span></label>`).join('')}</div></div>
+        <div class="field"><label>Were the questions easy to understand?</label>${chips('clarity', CLARITY, f.clarity)}</div>
+        <div class="field"><label>Did the Result Card help you think about your future?</label>${chips('helpful', HELPFUL, f.helpful)}</div>
+        <div class="field"><label>Anything else you'd like to tell us?</label><textarea class="input" name="comment" rows="3" maxlength="1000" placeholder="What did you like? What could be better?">${esc(f.comment || '')}</textarea></div>
+        <div class="grid-2" style="gap:10px"><button type="button" class="btn btn-ghost" data-close>${justFinished ? 'Maybe later' : 'Close'}</button><button class="btn btn-primary">Send feedback</button></div>
+      </form>`);
+    const form = $('#fbForm', m.el), err = $('.form-error', form);
+    // light up the stars up to the one picked
+    const paint = () => { const v = Number(new FormData(form).get('rating')) || 0; $$('.fb-rate label', form).forEach((l, i) => l.classList.toggle('on', i < v)); };
+    form.addEventListener('change', paint); paint();
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const d = Object.fromEntries(new FormData(form));
+      if (!d.rating) { err.textContent = 'Please choose a star rating.'; err.classList.remove('hidden'); return; }
+      err.classList.add('hidden');
+      const btn = $('.btn-primary', form); busy(btn, true, 'Sending…');
+      try {
+        const r = await api('/api/feedback', { ...d, rating: Number(d.rating) });
+        me.feedback = r.feedback; renderFeedbackBox(); m.close(); toast('Thank you for your feedback!', 'ok');
+      } catch (e2) { err.textContent = e2.message; err.classList.remove('hidden'); busy(btn, false); }
+    });
+  }
+
   function row(k, v, raw) { return `<div class="profile-row"><span>${k}</span><span>${raw ? v : esc(v)}</span></div>`; }
   function greeting() { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; }
 })();

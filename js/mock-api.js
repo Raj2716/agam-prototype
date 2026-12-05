@@ -9,7 +9,7 @@
   const { QUESTIONNAIRES, BOARDS, questionnaireKeyFor, publicQuestionnaire } = window.NxpathQuestions;
   const { score } = window.NxpathScoring;
   const { normUtr, validUtr, accessOf, checkSheetRow, slipPassword, SCHOOL_PAY_MODES, schoolPayStatus } = window.NxpathAccess;
-  const DB_KEY = 'nxpath_demo_db_v3', SID_KEY = 'nxpath_demo_sid', ADMIN_KEY = 'nxpath_demo_admin';
+  const DB_KEY = 'nxpath_demo_db_v4', SID_KEY = 'nxpath_demo_sid', ADMIN_KEY = 'nxpath_demo_admin';
   const ADMIN_PASSWORD = 'demo123';
   const MAX_VIOLATIONS = 3;
   const randInt = (n) => Math.floor(Math.random() * n);
@@ -76,6 +76,9 @@
       answers: a.status === 'in_progress' ? { ...a.answers } : undefined, result: a.result ? (admin ? a.result : (({ nextSteps, ...rest }) => rest)(a.result)) : undefined,
     };
   }
+  const FEEDBACK = { clarity: { yes: 'Yes', mostly: 'Mostly', no: 'No' }, helpful: { yes: 'Yes', little: 'A little', no: 'Not really' } };
+  const fbOf = (db, id) => (db.feedback || {})[id] || null;
+  const maskEmail = (e) => { const [n, d] = String(e).split('@'); return d ? n.slice(0, 2) + '•'.repeat(Math.max(3, n.length - 2)) + '@' + d : ''; };
   function me(db) { const s = db.students.find((x) => x.id === ls(SID_KEY)); if (!s) fail(401, 'Please log in again.'); return s; }
   function admin() { if (ss(ADMIN_KEY) !== '1') fail(401, 'Admin login required.'); }
 
@@ -91,7 +94,7 @@
       if (!/^\d{4}-\d{2}-\d{2}$/.test(f.dob) || isNaN(Date.parse(f.dob))) fail(400, 'Please enter a valid date of birth.');
       const age = (Date.now() - Date.parse(f.dob)) / (365.25 * 864e5);
       if (age < 8 || age > 25) fail(400, 'Please check the date of birth.');
-      if (!/^(6|7|8|9|10|11|12)$/.test(f.grade)) fail(400, 'Please select the grade.');
+      if (!/^(9|10|11|12)$/.test(f.grade)) fail(400, 'Please select the grade.');
       if (f.school.length < 2) fail(400, 'Please enter the school name.');
       if (f.district.length < 2) fail(400, 'Please enter the district.');
       if (!/^[6-9]\d{9}$/.test(f.mobile)) fail(400, "Please enter a valid 10-digit parent's mobile number.");
@@ -122,7 +125,42 @@
     'GET /api/me': (db) => {
       const s = me(db), b = batchOf(db, s), a = closeIfOverdue(db, s, db.attempts[s.id]);
       return { profile: profile(s), attempt: attemptView(a, false, b), access: accessFor(db, s), batch: batchView(b), serverNow: Date.now(), examMinutes: 0,
-        payment: { ...payView(db, s), upiId: db.settings.upiId, upiName: db.settings.upiName } };
+        payment: { ...payView(db, s), upiId: db.settings.upiId, upiName: db.settings.upiName }, feedback: fbOf(db, s.id) };
+    },
+    'POST /api/feedback': (db, b) => {
+      const s = me(db), a = db.attempts[s.id];
+      if (!a || a.status !== 'submitted') fail(400, 'You can give feedback after finishing the assessment.');
+      const rating = Number(b.rating);
+      if (!Number.isInteger(rating) || rating < 1 || rating > 5) fail(400, 'Please choose a rating from 1 to 5 stars.');
+      db.feedback = db.feedback || {};
+      const prev = db.feedback[s.id];
+      db.feedback[s.id] = { rating, clarity: FEEDBACK.clarity[b.clarity] ? b.clarity : '', helpful: FEEDBACK.helpful[b.helpful] ? b.helpful : '',
+        comment: String(b.comment ?? '').trim().slice(0, 1000), createdAt: prev ? prev.createdAt : now(), updatedAt: now() };
+      return { feedback: db.feedback[s.id] };
+    },
+    // Prototype: no email is sent; the code is shown on screen instead.
+    'POST /api/forgot-password': (db, b) => {
+      const id = clean(b.id, 20).toUpperCase().replace(/\s/g, '');
+      if (!id) fail(400, 'Enter your User ID.');
+      const s = db.students.find((x) => x.id === id);
+      if (!s) fail(404, 'No student found with that User ID. Check it, or use "Find your User ID" below the login form.');
+      if (!s.email) fail(400, "There's no parent email saved for this User ID. Please contact us to reset the password.");
+      const code = String(randInt(1e6)).padStart(6, '0');
+      ss('nxpath_demo_reset', JSON.stringify({ id, code, exp: Date.now() + 10 * 60e3, tries: 0 }));
+      return { email: maskEmail(s.email), minutes: 10, demoCode: code };
+    },
+    'POST /api/reset-password': async (db, b) => {
+      const id = clean(b.id, 20).toUpperCase().replace(/\s/g, ''), code = clean(b.code, 12).replace(/\D/g, ''), pw = String(b.password || '');
+      if (!/^\d{6}$/.test(code)) fail(400, 'Enter the 6-digit code from the email.');
+      if (pw.length < 6 || pw.length > 64) fail(400, 'Password must be at least 6 characters.');
+      let r = null; try { r = JSON.parse(ss('nxpath_demo_reset')); } catch {}
+      if (!r || r.id !== id || r.exp < Date.now()) fail(400, 'This code has expired. Please ask for a new one.');
+      if (r.tries >= 5) fail(400, 'Too many wrong codes. Please ask for a new one.');
+      if (r.code !== code) { r.tries++; ss('nxpath_demo_reset', JSON.stringify(r)); const left = 5 - r.tries; fail(400, left > 0 ? `That code is not right. ${left} ${left === 1 ? 'try' : 'tries'} left.` : 'That code is not right. Please ask for a new one.'); }
+      const s = db.students.find((x) => x.id === id);
+      s.passwordHash = await hash(pw); delete s.issuedPassword;
+      ss('nxpath_demo_reset', null); ls(SID_KEY, s.id);
+      return { ok: true };
     },
 
     'POST /api/exam/start': (db) => {
@@ -210,6 +248,7 @@
       return {
         profile: profile(s), questionnaireTitle: qn.title, payment: payView(db, s), batch: batchView(batchOf(db, s)), access: accessFor(db, s),
         attempt: a ? { ...attemptView(a, true, batchOf(db, s)), answers: undefined, violationLog: a.violationLog } : { status: 'not_started' },
+        feedback: fbOf(db, s.id), feedbackLabels: FEEDBACK,
         responses: qn.questions.map((q) => {
           const v = answers[q.id];
           const chosenText = v === undefined ? null : q.type === 'text' ? v : q.type === 'multi' ? v.map((i) => q.options[i]).join(', ') : q.options[v];
@@ -326,6 +365,13 @@
       const bt = (db.batches || []).find((x) => x.id === Number(url.searchParams.get('id'))); if (!bt) fail(404, 'School not found.');
       return { batch: batchView(bt), students: db.students.filter((s) => s.batchId === bt.id).sort((x, y) => Number(x.grade) - Number(y.grade) || x.name.localeCompare(y.name))
         .map((s) => ({ id: s.id, name: s.name, grade: s.grade, dob: s.dob, parentName: s.parentName, mobile: s.mobile, email: s.email || '', password: s.issuedPassword || '', status: db.attempts[s.id]?.status || 'not_started', total: db.attempts[s.id]?.result?.total ?? null })) };
+    },
+    'GET /api/admin/feedback': (db) => {
+      admin();
+      return { labels: FEEDBACK, feedback: Object.entries(db.feedback || {}).map(([id, f]) => {
+        const s = db.students.find((x) => x.id === id);
+        return s ? { id, name: s.name, grade: s.grade, school: s.school, district: s.district, boardName: (BOARDS[s.board] || BOARDS.state).short, source: s.source || 'individual', ...f } : null;
+      }).filter(Boolean).sort((x, y) => y.updatedAt.localeCompare(x.updatedAt)) };
     },
     'GET /api/admin/enquiries': (db) => { admin(); return { enquiries: db.enquiries || [] }; },
   };

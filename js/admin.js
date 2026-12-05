@@ -1,6 +1,6 @@
 'use strict';
 (function () {
-  let all = [], enquiries = [], batches = [], settings = { fee: 0, upiId: '', upiName: '' };
+  let all = [], enquiries = [], feedback = [], fbLabels = { clarity: {}, helpful: {} }, batches = [], settings = { fee: 0, upiId: '', upiName: '' };
   let maxV = 3, payRequired = false, sortKey = 'createdAt', sortDir = -1, refreshTimer;
   const STATUS = { submitted: '<span class="badge ok">Completed</span>', in_progress: '<span class="badge warn">In progress</span>', not_started: '<span class="badge">Not started</span>' };
   const PAY = { paid: '<span class="badge ok">Paid</span>', pending: '<span class="badge warn">To verify</span>', unpaid: '<span class="badge bad">Not paid</span>',
@@ -10,12 +10,13 @@
 
   async function load(silent) {
     try {
-      const [r, e, b, s] = await Promise.all([api('/api/admin/students'), api('/api/admin/enquiries'), api('/api/admin/batches'), api('/api/admin/settings')]);
+      const [r, e, b, s, f] = await Promise.all([api('/api/admin/students'), api('/api/admin/enquiries'), api('/api/admin/batches'), api('/api/admin/settings'), api('/api/admin/feedback')]);
       all = r.students; maxV = r.maxViolations; payRequired = r.paymentRequired; enquiries = e.enquiries; batches = b.batches; settings = s;
+      feedback = f.feedback; fbLabels = f.labels;
       $('#loginView').classList.add('hidden');
       $('#dashView').classList.remove('hidden');
       $('#adminNav').classList.remove('hidden');
-      fillFilters(); renderStats(); renderTable(); renderPayments(); renderSchools(); renderEnquiries();
+      fillFilters(); renderStats(); renderTable(); renderPayments(); renderSchools(); renderEnquiries(); renderFeedback();
       if (!silent) fillSettings();
       clearTimeout(refreshTimer);
       refreshTimer = setTimeout(() => load(true), 15000);
@@ -36,7 +37,7 @@
   });
   $('#logout').onclick = async () => { await api('/api/admin/logout', {}).catch(() => {}); location.reload(); };
   $('#exportCsv').onclick = () => { if (window.NxpathMock) window.NxpathMock.exportCsv(); else location.href = 'api/admin/export.csv'; };
-  const TABS = ['students', 'payments', 'schools', 'enquiries', 'settings'];
+  const TABS = ['students', 'payments', 'schools', 'enquiries', 'feedback', 'settings'];
   const showTab = (name) => {
     $$('.admin-tabs button').forEach((x) => x.classList.toggle('active', x.dataset.tab === name));
     TABS.forEach((t) => $('#tab' + t[0].toUpperCase() + t.slice(1)).classList.toggle('hidden', t !== name));
@@ -410,6 +411,36 @@
       : '<tr><td colspan="7" class="empty">No enquiries yet.</td></tr>';
   }
 
+  // ================= Feedback =================
+  const fbStars = (n) => `<span class="fb-pill" aria-label="${n} out of 5">${'★★★★★'.slice(0, n)}<span style="color:var(--line)">${'★★★★★'.slice(0, 5 - n)}</span></span>`;
+  function renderFeedback() {
+    const n = feedback.length;
+    $('#fbCount').textContent = n ? `(${n})` : '';
+    const done = all.filter((s) => s.status === 'submitted').length;
+    const pct = (key, val) => { const answered = feedback.filter((f) => f[key]); return answered.length ? Math.round(answered.filter((f) => f[key] === val).length / answered.length * 100) + '%' : '—'; };
+    const avg = n ? (feedback.reduce((t, f) => t + f.rating, 0) / n).toFixed(1) : '—';
+    const low = feedback.filter((f) => f.rating <= 2).length;
+    $('#fbStats').innerHTML = [
+      ['Feedback received', n, done ? `from ${Math.round(n / done * 100)}% of students who finished` : 'No completed tests yet'],
+      ['Average rating', avg === '—' ? avg : avg + ' ★', 'out of 5'],
+      ['Questions easy', pct('clarity', 'yes'), 'answered "Yes"'],
+      ['Result Card helpful', pct('helpful', 'yes'), 'answered "Yes"'],
+      ['Low ratings', low, '1 or 2 stars'],
+    ].map(([k, v, s]) => `<div class="card stat"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
+    const fsel = $('#fbFilter').value;
+    const rows = feedback.filter((f) => !fsel || (fsel === 'comment' ? !!f.comment : f.rating === Number(fsel)));
+    $('#fbShown').textContent = n ? `${rows.length} of ${n} shown` : '';
+    $('#fbRows').innerHTML = rows.length ? rows.map((f) => `
+      <tr data-id="${esc(f.id)}" style="cursor:pointer"><td class="muted" style="white-space:nowrap">${fmtDateTime(f.updatedAt)}</td>
+      <td><b>${esc(f.name)}</b><div class="muted small">${esc(f.id)} · Class ${esc(f.grade)} · ${esc(f.boardName)}</div></td>
+      <td>${esc(f.school)}<div class="muted small">${esc(f.district)}</div></td><td>${fbStars(f.rating)}</td>
+      <td>${esc(fbLabels.clarity[f.clarity] || '—')}</td><td>${esc(fbLabels.helpful[f.helpful] || '—')}</td>
+      <td style="min-width:240px;white-space:pre-line">${esc(f.comment || '')}</td></tr>`).join('')
+      : `<tr><td colspan="7" class="empty">${n ? 'No feedback matches this filter.' : 'No feedback yet. Students are asked for it right after they finish the test.'}</td></tr>`;
+  }
+  $('#fbFilter').addEventListener('input', renderFeedback);
+  $('#fbRows').addEventListener('click', (e) => { const tr = e.target.closest('tr[data-id]'); if (tr) openStudent(tr.dataset.id); });
+
   // ================= Settings =================
   function fillSettings() {
     const f = $('#settingsForm');
@@ -535,6 +566,12 @@
             ${(a.violationLog || []).length ? `<div class="muted" style="margin-top:6px">${a.violationLog.map((v) => `${esc(v.type.replace('_', ' '))} at ${new Date(v.at).toLocaleTimeString('en-IN')}`).join(' · ')}</div>` : ''}
           </div>` : ''}
           ${payBox}
+          ${d.feedback ? `<div class="admin-only fb-admin" style="margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)">
+            <b>Student feedback</b> · ${fbStars(d.feedback.rating)} <span class="muted small">${fmtDateTime(d.feedback.updatedAt)}</span>
+            <div class="small" style="margin-top:6px">Questions easy to understand: <b>${esc(d.feedbackLabels.clarity[d.feedback.clarity] || '—')}</b> &nbsp;·&nbsp;
+              Result Card helpful: <b>${esc(d.feedbackLabels.helpful[d.feedback.helpful] || '—')}</b></div>
+            ${d.feedback.comment ? `<p class="small" style="margin:6px 0 0;white-space:pre-line">"${esc(d.feedback.comment)}"</p>` : ''}
+          </div>` : a.status === 'submitted' ? '<div class="admin-only muted small" style="margin-top:14px">No feedback from this student yet.</div>' : ''}
         </section>
         ${a.result ? renderReport(a.result, { name: p.name.split(' ')[0], admin: true }) : '<div class="card card-pad muted">This student has not submitted the assessment yet.</div>'}
         <section class="card resp-section">

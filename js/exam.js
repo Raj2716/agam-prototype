@@ -11,7 +11,8 @@
   } catch (e) {
     if (e.status === 401) { location.href = 'login.html'; return; }
     if (e.status === 403) { location.replace('dashboard.html'); return; } // not paid yet / outside the school's test window
-    $('#qCard').innerHTML = `<div class="empty">${esc(e.message)}<br><br><button class="btn btn-primary" onclick="location.reload()">Try again</button></div>`;
+    $('#qCard').innerHTML = `<div class="empty">${esc(e.message)}<br><br><button class="btn btn-primary" id="retryLoad">Try again</button></div>`;
+    $('#retryLoad').onclick = () => location.reload();
     return;
   }
 
